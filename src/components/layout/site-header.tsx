@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PenLine } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
+import { countPostsByStatus } from "@/lib/db";
 import { UserMenu } from "./user-menu";
 
 export function SiteHeader() {
@@ -33,13 +34,13 @@ export function SiteHeader() {
 }
 
 async function HeaderUser() {
-  const { supabase, profile, configured } = await getCurrentUser();
+  const { profile } = await getCurrentUser();
 
   if (!profile) {
     return (
       <>
         <Link
-          href={configured ? "/login?next=/write" : "/write"}
+          href="/login?next=/write"
           className="flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-400 hover:text-stone-900"
         >
           <PenLine className="h-4 w-4 text-orange-600" />
@@ -55,14 +56,7 @@ async function HeaderUser() {
     );
   }
 
-  let pending = 0;
-  if (profile.role === "admin") {
-    const { count } = await supabase
-      .from("posts")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "pending");
-    pending = count ?? 0;
-  }
+  const pending = profile.role === "admin" ? countPostsByStatus().pending : 0;
 
   return (
     <>

@@ -2,43 +2,47 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { setPostModeration } from "@/lib/db";
 
 type Result = { ok: true } | { ok: false; error: string };
 
 async function requireAdmin() {
-  const ctx = await getCurrentUser();
-  if (!ctx.user || ctx.profile?.role !== "admin") return null;
-  return ctx;
+  const { profile } = await getCurrentUser();
+  if (!profile || profile.role !== "admin") return null;
+  return profile;
 }
 
 export async function approvePost(id: string): Promise<Result> {
-  const ctx = await requireAdmin();
-  if (!ctx) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
-  const { data, error } = await ctx.supabase
-    .from("posts")
-    .update({ status: "published" })
-    .eq("id", id)
-    .select("slug")
-    .single();
-  if (error) return { ok: false, error: error.message };
-  revalidatePath("/");
-  revalidatePath("/admin");
-  revalidatePath(`/posts/${data.slug}`);
-  return { ok: true };
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
+
+  try {
+    const { slug } = setPostModeration(id, { status: "published" });
+    revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/me");
+    revalidatePath(`/posts/${slug}`);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error)?.message || "Lỗi khi duyệt bài." };
+  }
 }
 
 export async function rejectPost(id: string, reason: string): Promise<Result> {
-  const ctx = await requireAdmin();
-  if (!ctx) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
-  const { data, error } = await ctx.supabase
-    .from("posts")
-    .update({ status: "rejected", reject_reason: reason.trim() || "Bài viết chưa đạt yêu cầu." })
-    .eq("id", id)
-    .select("slug")
-    .single();
-  if (error) return { ok: false, error: error.message };
-  revalidatePath("/");
-  revalidatePath("/admin");
-  revalidatePath(`/posts/${data.slug}`);
-  return { ok: true };
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
+
+  try {
+    const { slug } = setPostModeration(id, {
+      status: "rejected",
+      reason: reason.trim() || "Bài viết chưa đạt yêu cầu.",
+    });
+    revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/me");
+    revalidatePath(`/posts/${slug}`);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error)?.message || "Lỗi khi từ chối bài." };
+  }
 }

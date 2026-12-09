@@ -15,25 +15,14 @@ export default function WritePage() {
 }
 
 async function NewPost() {
-  const { user, profile, configured } = await getCurrentUser();
-  if (!configured) {
-    return (
-      <PostEditor
-        userId="demo"
-        isAdmin={false}
-        initial={null}
-        author={{ full_name: "Tác giả khách", avatar_url: null }}
-        demoMode
-      />
-    );
-  }
-  if (!user) redirect("/login?next=/write");
+  const { profile } = await getCurrentUser();
+  if (!profile) redirect("/login?next=/write");
+
   return (
     <PostEditor
-      userId={user.id}
-      isAdmin={profile?.role === "admin"}
+      isAdmin={profile.role === "admin"}
       initial={null}
-      author={{ full_name: profile?.full_name ?? null, avatar_url: profile?.avatar_url ?? null }}
+      author={{ full_name: profile.full_name, avatar_url: profile.avatar_url }}
     />
   );
 }

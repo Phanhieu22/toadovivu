@@ -1,9 +1,5 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
-import { getSupabaseEnv } from "@/lib/supabase/config";
-import { randomId } from "@/lib/utils";
-
 export interface UploadResult {
   url: string;
   width: number;
@@ -13,11 +9,11 @@ export interface UploadResult {
 const MAX_SIDE = 2400;
 const QUALITY = 0.86;
 
-/** Thu nhỏ ảnh về tối đa 2400px & chuyển sang WebP để tải nhanh mà vẫn đẹp */
+/** Thu nhỏ ảnh về tối đa 2400px & chuyển sang WebP để tải nhanh mà vẫn sắc nét */
 async function compress(file: File): Promise<{ blob: Blob; width: number; height: number; ext: string }> {
-  if (file.type === "image/gif" || file.type === "image/svg+xml") {
+  if (file.type === "image/gif") {
     const dims = await readDims(file);
-    return { blob: file, ...dims, ext: file.type === "image/gif" ? "gif" : "svg" };
+    return { blob: file, ...dims, ext: "gif" };
   }
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -53,26 +49,23 @@ function readDims(file: Blob): Promise<{ width: number; height: number }> {
   });
 }
 
-export function createUploader(userId: string) {
-  const { configured } = getSupabaseEnv();
-  const supabase = createClient();
-
+export function createUploader() {
   return async function upload(file: File): Promise<UploadResult> {
     const { blob, width, height, ext } = await compress(file);
-    if (!configured) {
-      // Chế độ xem trước khi chưa cấu hình Supabase: giữ ảnh nén ngay trên trình duyệt
-      const url = URL.createObjectURL(blob);
-      return { url, width, height };
-    }
-    const path = `${userId}/${Date.now()}-${randomId(8)}.${ext}`;
-    const { error } = await supabase.storage.from("post-images").upload(path, blob, {
-      cacheControl: "31536000",
-      contentType: blob.type || file.type,
-      upsert: false,
+    const formData = new FormData();
+    formData.append("file", new File([blob], `photo.${ext}`, { type: blob.type || file.type }));
+
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
     });
-    if (error) throw error;
-    const { data } = supabase.storage.from("post-images").getPublicUrl(path);
-    return { url: data.publicUrl, width, height };
+
+    const data = (await res.json()) as { url?: string; error?: string };
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || "Không thể tải ảnh lên server.");
+    }
+
+    return { url: data.url, width, height };
   };
 }
 

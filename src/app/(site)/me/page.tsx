@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AlertTriangle, Eye, MapPin, PenLine, Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORY_LABEL, STATUS_LABEL, type Post, type PostStatus } from "@/lib/types";
+import { listPostsByAuthor } from "@/lib/db";
+import { CATEGORY_LABEL, STATUS_LABEL, type PostStatus } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { DeletePostButton } from "@/components/post/delete-post-button";
 
@@ -27,36 +28,10 @@ export default function MyPostsPage({ searchParams }: { searchParams: Promise<{ 
 
 async function MyPostsContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status: rawStatus } = await searchParams;
-  const { supabase, user, profile, configured } = await getCurrentUser();
+  const { profile } = await getCurrentUser();
+  if (!profile) redirect("/login?next=/me");
 
-  if (!configured) {
-    return (
-      <main className="mx-auto max-w-3xl px-5 py-20 text-center">
-        <h1 className="font-display text-3xl font-bold text-stone-900">Chưa kết nối Supabase</h1>
-        <p className="mt-3 text-sm text-stone-600">
-          Hãy cấu hình <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.local</code> theo file{" "}
-          <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.example</code> để đăng nhập Google và quản lý bài viết cá nhân.
-        </p>
-        <Link
-          href="/write"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
-        >
-          <PenLine className="h-4 w-4" /> Trải nghiệm màn hình viết bài
-        </Link>
-      </main>
-    );
-  }
-
-  if (!user) redirect("/login?next=/me");
-
-  const { data } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("author_id", user.id)
-    .order("updated_at", { ascending: false })
-    .returns<Post[]>();
-
-  const allPosts = data ?? [];
+  const allPosts = listPostsByAuthor(profile.id);
   const activeTab: PostStatus | "all" =
     rawStatus === "published" || rawStatus === "pending" || rawStatus === "draft" || rawStatus === "rejected"
       ? rawStatus
@@ -73,7 +48,7 @@ async function MyPostsContent({ searchParams }: { searchParams: Promise<{ status
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-orange-600">Trang tác giả</p>
           <h1 className="mt-1 font-display text-3xl font-bold text-stone-900 sm:text-4xl">
-            Bài viết của {profile?.full_name ?? "bạn"}
+            Bài viết của {profile.full_name ?? "bạn"}
           </h1>
           <p className="mt-2 text-sm text-stone-500">
             Theo dõi trạng thái kiểm duyệt, chỉnh sửa bản nháp hoặc cập nhật bài review đã đăng.

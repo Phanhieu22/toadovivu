@@ -1,32 +1,34 @@
-# Vivu – Website Review Du Lịch, Ẩm Thực & Nhiếp Ảnh (MVP)
+# Vivu – Website Review Du Lịch, Ẩm Thực & Nhiếp Ảnh (Full-Stack Next.js)
 
-Nền tảng tạp chí cộng đồng chuyên về **địa điểm ăn uống ngon** và **điểm đến du lịch thú vị** khắp các tỉnh thành Việt Nam, tập trung vào trải nghiệm viết bài chèn ảnh tức thì và bố cục hình ảnh sống động chuẩn Instagram.
+Nền tảng tạp chí cộng đồng chuyên về **địa điểm ăn uống ngon** và **điểm đến du lịch thú vị** khắp các tỉnh thành Việt Nam. Toàn bộ Backend (Auth, Database, Lưu trữ ảnh, Kiểm duyệt) được xây dựng **100% bằng Next.js** — **không phụ thuộc dịch vụ trả phí bên ngoài (0đ chi phí BaaS)**.
 
-## Tính năng chính
+## Kiến trúc Backend Next.js
 
-1. **Đăng nhập Google & Phân quyền (`client` / `admin`)** qua Supabase Auth + Row Level Security (RLS).
-2. **Luồng kiểm duyệt chặt chẽ**:
-   - Bất kỳ ai đăng nhập đều có thể viết bài review địa điểm (`draft` → `pending`).
-   - Chỉ `admin` mới có quyền **Duyệt & Đăng** (`published`) hoặc **Từ chối kèm góp ý** (`rejected`). Admin cũng có nút **Đăng ngay** trong trình soạn thảo.
-   - Nếu tác giả chỉnh sửa một bài đã đăng, bài sẽ tự động chuyển về `pending` để Admin duyệt lại (được bảo vệ bằng Postgres trigger + RLS).
-3. **Màn hình viết bài chuyên nghiệp (`/write`)**:
-   - Chèn ảnh **ngay lập tức** bằng 4 cách: kéo-thả trực tiếp từ máy tính vào dòng đang viết, dán từ clipboard (`⌘V` / `Ctrl+V`), nút **Chèn ảnh** (`⌘⇧I`), hoặc kéo từ **Kho ảnh (Photo Tray)** bên phải.
-   - Ảnh hiển thị preview tức thì (0ms chờ đợi), tự động nén sang **WebP** (tối đa `2400px`) trên trình duyệt và tải nền lên Supabase Storage.
-   - Thả thêm ảnh vào một khối ảnh có sẵn để tự động gộp thành bộ sưu tập.
-   - Thanh kiểm tra điều kiện trước khi gửi duyệt, tự động lưu nháp, đếm số từ & chế độ **Xem trước** như trang thật.
-4. **5 Bố cục ảnh phong cách Instagram** (đổi trực tiếp trên từng khối ảnh chỉ với 1 cú nhấp):
-   - **Đơn (`single`)**: Ảnh lớn giữ tỉ lệ gốc chuẩn Instagram (`4:5` dọc tới `1.91:1` ngang).
-   - **Carousel (`carousel`)**: Khung `4:5` vuốt ngang mượt mà, có bộ đếm `1/N`, chấm chỉ mục & nút điều hướng.
-   - **Đôi (`duo`)**: Hai ảnh dọc `4:5` đặt cạnh nhau đối xứng.
-   - **Lưới (`grid`)**: Lưới vuông `3×3` giống trang profile Instagram.
-   - **Mosaic (`mosaic`)**: Bố cục tạp chí 1 ảnh lớn `2×2` kết hợp các ảnh vệ tinh vuông.
-   - Kèm **Lightbox** phóng to toàn màn hình và hỗ trợ phím mũi tên `←` / `→` / `Esc`.
+- **Cơ sở dữ liệu**: **SQLite** nội bộ tốc độ cao (`better-sqlite3`, chế độ WAL) tự động khởi tạo tại `./data/vivu.db` kèm dữ liệu mẫu ngay lần chạy đầu tiên ([src/lib/db.ts](./src/lib/db.ts)).
+- **Đăng nhập Google & Phân quyền (`client` / `admin`)**:
+  - Xác thực **Google OAuth 2.0** trực tiếp qua Next.js Route Handlers (`/api/auth/google` & `/auth/callback`) — hoàn toàn miễn phí trên Google Cloud Console.
+  - Phiên đăng nhập ký bằng JWT (`jose`) lưu trong `httpOnly` cookie bảo mật ([src/lib/session.ts](./src/lib/session.ts)).
+  - Khi chạy local (`npm run dev`), trang `/login` có sẵn nút **Đăng nhập nhanh 1 chạm (Vào vai Client / Vào vai Admin)** để bạn test trọn vẹn luồng viết bài → tải ảnh → gửi duyệt → Admin duyệt bài ngay lập tức mà chưa cần tạo Google OAuth key.
+- **Lưu trữ & Tối ưu ảnh nội bộ**:
+  - Trình duyệt tự động nén và chuyển ảnh sang **WebP** (tối đa `2400px`) trước khi gửi lên `POST /api/upload`.
+  - Ảnh lưu tại `./data/uploads/<userId>/` và phục vụ qua `GET /api/uploads/[...path]` với header `Cache-Control: immutable`.
+
+## Tính năng nổi bật
+
+1. **Màn hình viết bài chuyên nghiệp (`/write`)**:
+   - Chèn ảnh **ngay lập tức** bằng 4 cách: kéo-thả trực tiếp từ máy vào vị trí con trỏ, dán từ clipboard (`⌘V` / `Ctrl+V`), nút **Chèn ảnh** (`⌘⇧I`), hoặc tải hàng loạt vào **Kho ảnh (Photo Tray)** bên phải rồi kéo vào bài.
+   - Thả thêm ảnh vào một khối ảnh có sẵn để gộp thành bộ sưu tập, sắp xếp thứ tự, viết chú thích, tự lưu nháp (`⌘S`) và xem trước toàn trang.
+2. **5 Bố cục ảnh phong cách Instagram**:
+   - **Đơn (`single`)**, **Carousel (`carousel`)** vuốt ngang `4:5`, **Đôi (`duo`)**, **Lưới (`grid`)** `3×3`, và **Mosaic (`mosaic`)** tạp chí + **Lightbox** toàn màn hình.
+3. **Luồng kiểm duyệt Admin / Client**:
+   - Bất kỳ ai đăng nhập đều viết được bài review (`draft` → `pending`).
+   - Admin duyệt đăng 1 chạm hoặc từ chối kèm góp ý tại `/admin` (có ngăn kéo xem trước toàn bộ bài & ảnh). Nếu tác giả sửa bài đã đăng, bài sẽ tự chuyển về `pending` để Admin duyệt lại.
 
 ---
 
-## Hướng dẫn cài đặt & chạy dự án
+## Hướng dẫn chạy dự án
 
-### 1. Chạy thử giao diện ngay (không cần tài khoản)
+### 1. Chạy ngay ở máy local (không cần cấu hình gì thêm)
 
 ```bash
 npm install
@@ -34,36 +36,24 @@ npm run dev
 ```
 
 Mở `http://localhost:3000`:
-- Trang chủ hiển thị sẵn các bài viết mẫu minh hoạ đủ 5 bố cục ảnh Instagram.
-- Truy cập `http://localhost:3000/write` để trải nghiệm ngay trình soạn thảo, kéo-thả ảnh và đổi layout trực tiếp trên trình duyệt.
+- Vào `http://localhost:3000/login` → bấm **Vào vai Client** hoặc **Vào vai Admin** để thử ngay việc viết bài, kéo-thả ảnh thật vào bài viết và duyệt bài!
 
-### 2. Kết nối Supabase (Đăng nhập Google, Database & Lưu ảnh)
+### 2. Bật Đăng nhập Google thật (Miễn phí 100%)
 
-1. Tạo một project mới trên [Supabase](https://supabase.com).
-2. Vào **SQL Editor**, dán toàn bộ nội dung file [`supabase/schema.sql`](./supabase/schema.sql) và bấm **Run** (tự động tạo bảng `profiles`, `posts`, trigger phân quyền/duyệt bài, RLS policies và Storage bucket `post-images`).
-3. Vào **Authentication → URL Configuration**:
-   - **Site URL**: `http://localhost:3000`
-   - **Redirect URLs**: thêm `http://localhost:3000/auth/callback`
-4. Vào **Authentication → Providers → Google**: bật Google và điền `Client ID` + `Client Secret` từ Google Cloud Console.
-5. Tạo file `.env.local` từ `.env.example`:
+1. Mở [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), tạo **OAuth 2.0 Client ID** (loại *Web application*):
+   - **Authorized JavaScript origins**: `http://localhost:3000`
+   - **Authorized redirect URIs**: `http://localhost:3000/auth/callback`
+2. Tạo file `.env.local` từ `.env.example`:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Điền URL và Publishable Key (hoặc Anon Key) của project Supabase:
+3. Điền thông tin vào `.env.local`:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+AUTH_SECRET=mot-chuoi-bi-mat-ngau-nhien-dai-32-ky-tu
+GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxx
+ADMIN_EMAILS=email-cua-ban@gmail.com
 ```
-
-6. **Cấp quyền Admin**: Sau khi đăng nhập Google lần đầu trên web, chạy câu lệnh sau trong **Supabase SQL Editor** (thay bằng email của bạn):
-
-```sql
-update public.profiles
-set role = 'admin'
-where email = 'email-cua-ban@gmail.com';
-```
-
-Sau đó mở `/admin` (hoặc menu avatar góc phải → **Duyệt bài**) để duyệt các bài viết từ cộng đồng.

@@ -47,14 +47,12 @@ import {
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 interface Props {
-  userId: string;
   isAdmin: boolean;
   initial: Post | null;
   author: { full_name: string | null; avatar_url: string | null };
-  demoMode?: boolean;
 }
 
-export function PostEditor({ userId, isAdmin, initial, author, demoMode = false }: Props) {
+export function PostEditor({ isAdmin, initial, author }: Props) {
   const router = useRouter();
   // ---------- form state ----------
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -94,7 +92,7 @@ export function PostEditor({ userId, isAdmin, initial, author, demoMode = false 
   };
 
   // ---------- photo tray ----------
-  const uploader = useMemo(() => createUploader(userId), [userId]);
+  const uploader = useMemo(() => createUploader(), []);
   const [tray, setTray] = useState<TrayItem[]>(() =>
     docImages(initial?.content).map((src) => ({
       id: randomId(10),
@@ -246,12 +244,6 @@ export function PostEditor({ userId, isAdmin, initial, author, demoMode = false 
   }, [title, category, province, placeName, address, coverUrl]);
 
   const save = useCallback((): Promise<string | null> => {
-    if (demoMode) {
-      dirtyRef.current = false;
-      setSavedAt(new Date());
-      setSaveState("saved");
-      return Promise.resolve("demo");
-    }
     const run = async (): Promise<string | null> => {
       const ed = editorRef.current;
       if (!ed) return null;
@@ -285,7 +277,7 @@ export function PostEditor({ userId, isAdmin, initial, author, demoMode = false 
     };
     saveChain.current = saveChain.current.then(run, run);
     return saveChain.current;
-  }, [notify, demoMode]);
+  }, [notify]);
 
   // Tự động lưu nháp (không áp dụng cho bài đã đăng – tránh ẩn bài ngoài ý muốn)
   useEffect(() => {
@@ -360,9 +352,6 @@ export function PostEditor({ userId, isAdmin, initial, author, demoMode = false 
     if (missing) {
       setTrayOpen(true);
       return notify(`Còn thiếu: ${missing.label}`);
-    }
-    if (demoMode) {
-      return notify("Hãy kết nối Supabase trong .env.local để gửi duyệt & lưu bài lên hệ thống.", "info");
     }
     if (status === "published" && !publishNow) {
       if (!confirm("Bài đã đăng sẽ tạm ẩn cho đến khi admin duyệt lại. Tiếp tục?")) return;
@@ -457,12 +446,6 @@ export function PostEditor({ userId, isAdmin, initial, author, demoMode = false 
 
   return (
     <div className="min-h-screen bg-white">
-      {demoMode && (
-        <div className="border-b border-orange-200 bg-orange-50 px-4 py-2 text-center text-xs font-medium text-orange-800">
-          Chế độ trải nghiệm trình soạn thảo — điền thông tin Supabase vào{" "}
-          <code className="rounded bg-orange-100 px-1.5 py-0.5">.env.local</code> để đăng nhập Google, tải ảnh lên cloud & duyệt bài.
-        </div>
-      )}
       {/* ---------- top bar ---------- */}
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur">
         <div className="flex h-14 items-center gap-3 px-4 sm:px-6">

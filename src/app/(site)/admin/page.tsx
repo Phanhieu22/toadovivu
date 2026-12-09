@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { CheckCircle2, Clock, ExternalLink, Images, MapPin, PenLine, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORY_LABEL, STATUS_LABEL, type Post, type PostStatus } from "@/lib/types";
+import { countPostsByStatus, listPostsByStatus } from "@/lib/db";
+import { CATEGORY_LABEL, STATUS_LABEL, type PostStatus } from "@/lib/types";
 import { cn, docImages, formatDate } from "@/lib/utils";
 import { ModerationButtons } from "@/components/admin/moderation-buttons";
 import { AdminPreviewDrawer } from "@/components/admin/admin-preview-drawer";
@@ -26,34 +27,21 @@ export default function AdminPage({ searchParams }: { searchParams: Promise<{ ta
 
 async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: rawTab } = await searchParams;
-  const { supabase, user, profile, configured } = await getCurrentUser();
+  const { profile } = await getCurrentUser();
+  if (!profile) redirect("/login?next=/admin");
 
-  if (!configured) {
-    return (
-      <main className="mx-auto max-w-2xl px-5 py-20 text-center">
-        <ShieldAlert className="mx-auto h-10 w-10 text-orange-600" />
-        <h1 className="mt-4 font-display text-3xl font-bold text-stone-900">Chưa kết nối Supabase</h1>
-        <p className="mt-2 text-sm text-stone-600">
-          Hãy thiết lập <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.local</code> và chạy{" "}
-          <code className="rounded bg-stone-100 px-1.5 py-0.5">supabase/schema.sql</code> để kích hoạt phân quyền Admin & duyệt bài.
-        </p>
-      </main>
-    );
-  }
-
-  if (!user) redirect("/login?next=/admin");
-
-  if (profile?.role !== "admin") {
+  if (profile.role !== "admin") {
     return (
       <main className="mx-auto max-w-xl px-5 py-20">
         <div className="rounded-3xl border border-stone-200 bg-stone-50 p-8 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
           <h1 className="mt-4 font-display text-2xl font-bold text-stone-900">Khu vực dành cho Admin</h1>
           <p className="mt-2 text-sm text-stone-600">
-            Tài khoản <b>{profile?.email ?? user.email}</b> hiện đang có quyền <b>Client</b>. Để nâng tài khoản này lên Admin, chạy câu lệnh sau trong Supabase SQL Editor:
+            Tài khoản <b>{profile.email}</b> hiện đang có quyền <b>Client</b>. Để cấp quyền Admin cho email này, bạn thêm biến môi trường sau vào{" "}
+            <code className="rounded bg-stone-200/70 px-1.5 py-0.5">.env.local</code> rồi đăng nhập lại:
           </p>
           <pre className="mt-4 overflow-x-auto rounded-xl bg-stone-900 p-4 text-left text-xs text-stone-100">
-            <code>{`update public.profiles\nset role = 'admin'\nwhere email = '${profile?.email ?? user.email}';`}</code>
+            <code>{`ADMIN_EMAILS=${profile.email}`}</code>
           </pre>
           <Link
             href="/"
@@ -69,26 +57,14 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
   const activeTab: Exclude<PostStatus, "draft"> =
     rawTab === "published" || rawTab === "rejected" ? rawTab : "pending";
 
-  const [pendingCountRes, publishedCountRes, rejectedCountRes, postsRes] = await Promise.all([
-    supabase.from("posts").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("posts").select("id", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("posts").select("id", { count: "exact", head: true }).eq("status", "rejected"),
-    supabase
-      .from("posts")
-      .select("*, author:profiles!posts_author_id_fkey(full_name, avatar_url)")
-      .eq("status", activeTab)
-      .order(activeTab === "pending" ? "submitted_at" : "updated_at", { ascending: activeTab === "pending" })
-      .limit(50)
-      .returns<Post[]>(),
-  ]);
-
+  const allCounts = countPostsByStatus();
   const counts: Record<Exclude<PostStatus, "draft">, number> = {
-    pending: pendingCountRes.count ?? 0,
-    published: publishedCountRes.count ?? 0,
-    rejected: rejectedCountRes.count ?? 0,
+    pending: allCounts.pending,
+    published: allCounts.published,
+    rejected: allCounts.rejected,
   };
 
-  const posts = postsRes.data ?? [];
+  const posts = listPostsByStatus(activeTab, 50);
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-24 pt-10">

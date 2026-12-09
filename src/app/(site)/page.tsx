@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Camera, PenLine, Sparkles } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { getSupabaseEnv } from "@/lib/supabase/config";
-import { SAMPLE_POSTS } from "@/lib/sample-posts";
-import type { Post } from "@/lib/types";
-import { PostCard, type CardPost } from "@/components/post/post-card";
+import { Camera, PenLine } from "lucide-react";
+import { listPublishedPosts } from "@/lib/db";
+import type { Category } from "@/lib/types";
+import { PostCard } from "@/components/post/post-card";
 import { FilterBar } from "@/components/home/filter-bar";
 
 interface SearchParams {
@@ -24,7 +22,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<Searc
             <Camera className="h-3.5 w-3.5" /> Tạp chí Du lịch · Ẩm thực · Nhiếp ảnh
           </p>
           <h1 className="mt-4 font-display text-4xl font-bold leading-[1.12] tracking-tight text-stone-900 sm:text-5xl lg:text-[54px]">
-            Khám phá quán ngon và điểm đến đẹp khắp Việt Nam.
+            Khám phá quán ngon & điểm đến đẹp khắp Việt Nam.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">
             Những câu chuyện chân thực và khung hình sống động được chia sẻ bởi cộng đồng mê xê dịch, biên tập kỹ lưỡng trước khi lên trang.
@@ -50,72 +48,18 @@ export default function HomePage({ searchParams }: { searchParams: Promise<Searc
 }
 
 async function FeedSection({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  // Đọc searchParams trong Suspense giúp trang streaming động mà vẫn có static shell nhanh
   const sp = await searchParams;
-  const category = sp.c === "food" || sp.c === "travel" ? sp.c : undefined;
+  const category: Category | undefined = sp.c === "food" || sp.c === "travel" ? sp.c : undefined;
   const province = sp.p?.trim() || undefined;
   const query = sp.q?.trim() || undefined;
 
-  const { configured } = getSupabaseEnv();
-  let posts: CardPost[] = [];
-  let usingSample = false;
-
-  if (configured) {
-    const supabase = await createClient();
-    let req = supabase
-      .from("posts")
-      .select(
-        "id, slug, title, excerpt, cover_url, category, province, place_name, published_at, author:profiles!posts_author_id_fkey(full_name, avatar_url)",
-      )
-      .eq("status", "published")
-      .order("published_at", { ascending: false })
-      .limit(30);
-
-    if (category) req = req.eq("category", category);
-    if (province) req = req.eq("province", province);
-    if (query) {
-      const q = query.replace(/[%_]/g, "");
-      req = req.or(`title.ilike.%${q}%,place_name.ilike.%${q}%,excerpt.ilike.%${q}%`);
-    }
-
-    const { data } = await req.returns<Post[]>();
-    if (data && data.length > 0) {
-      posts = data;
-    } else if (!category && !province && !query) {
-      // Khi DB mới tinh chưa có bài nào được xuất bản, hiển thị bài mẫu để trang chủ sinh động
-      posts = SAMPLE_POSTS;
-      usingSample = true;
-    }
-  } else {
-    usingSample = true;
-    posts = SAMPLE_POSTS.filter((post) => {
-      if (category && post.category !== category) return false;
-      if (province && post.province !== province) return false;
-      if (query) {
-        const q = query.toLowerCase();
-        const hay = `${post.title} ${post.place_name ?? ""} ${post.excerpt ?? ""} ${post.province ?? ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
+  const posts = listPublishedPosts({ category, province, query, limit: 30 });
   const [featured, second, third, ...rest] = posts;
 
   return (
     <section className="mt-8">
       <FilterBar category={category} province={province} query={query} />
-
-      {usingSample && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-900">
-          <span className="flex items-center gap-2 font-medium">
-            <Sparkles className="h-4 w-4 text-amber-600" />
-            Đang hiển thị các bài viết mẫu minh hoạ bố cục ảnh Instagram (Carousel, Mosaic, Duo, Grid).
-          </span>
-          <Link href="/write" className="font-semibold underline underline-offset-2 hover:text-orange-700">
-            Thử màn hình viết bài ngay →
-          </Link>
-        </div>
-      )}
 
       {posts.length === 0 ? (
         <div className="mt-14 rounded-3xl border border-dashed border-stone-200 px-6 py-20 text-center">

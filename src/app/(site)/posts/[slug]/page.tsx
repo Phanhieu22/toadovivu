@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft, PenLine } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { SAMPLE_POSTS } from "@/lib/sample-posts";
-import { STATUS_LABEL, type Post } from "@/lib/types";
+import { getPostBySlug, listPublishedPosts } from "@/lib/db";
+import { STATUS_LABEL } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PostArticle } from "@/components/post/post-article";
-import { PostCard, type CardPost } from "@/components/post/post-card";
+import { PostCard } from "@/components/post/post-card";
 import { ModerationButtons } from "@/components/admin/moderation-buttons";
 
 export default function PostDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -20,55 +20,26 @@ export default function PostDetailPage({ params }: { params: Promise<{ slug: str
 
 async function PostDetailContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { supabase, user, profile, configured } = await getCurrentUser();
+  const { profile } = await getCurrentUser();
 
-  let post: Post | null = null;
-  let isSample = false;
-
-  if (configured) {
-    const { data } = await supabase
-      .from("posts")
-      .select("*, author:profiles!posts_author_id_fkey(full_name, avatar_url)")
-      .eq("slug", slug)
-      .maybeSingle<Post>();
-    post = data;
-  }
-
-  if (!post) {
-    const sample = SAMPLE_POSTS.find((p) => p.slug === slug);
-    if (sample) {
-      post = sample;
-      isSample = true;
-    }
-  }
-
+  const post = getPostBySlug(slug);
   if (!post) notFound();
 
   const isAdmin = profile?.role === "admin";
-  const isAuthor = Boolean(user && post.author_id === user.id);
-  const canEdit = !isSample && (isAuthor || isAdmin);
+  const isAuthor = Boolean(profile && post.author_id === profile.id);
+  const canEdit = isAuthor || isAdmin;
 
-  // Bài gợi ý cùng chuyên mục / tỉnh thành
-  let related: CardPost[] = [];
-  if (configured && !isSample) {
-    const { data } = await supabase
-      .from("posts")
-      .select(
-        "id, slug, title, excerpt, cover_url, category, province, place_name, published_at, author:profiles!posts_author_id_fkey(full_name, avatar_url)",
-      )
-      .eq("status", "published")
-      .neq("id", post.id)
-      .limit(3)
-      .returns<CardPost[]>();
-    related = data ?? [];
-  } else {
-    related = SAMPLE_POSTS.filter((p) => p.slug !== post!.slug).slice(0, 3);
+  // Bảo vệ bài chưa xuất bản: chỉ tác giả hoặc admin mới xem được
+  if (post.status !== "published" && !canEdit) {
+    notFound();
   }
+
+  const related = listPublishedPosts({ excludeId: post.id, limit: 3 });
 
   return (
     <div>
       {/* Thanh trạng thái & thao tác cho tác giả / admin */}
-      {(!isSample && (post.status !== "published" || canEdit)) && (
+      {(post.status !== "published" || canEdit) && (
         <div className="border-b border-stone-200 bg-stone-50">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3">
             <div className="flex flex-wrap items-center gap-2.5 text-sm">

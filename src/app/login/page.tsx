@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { isGoogleOAuthConfigured } from "@/lib/auth";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 
 export const metadata = { title: "Đăng nhập · Vivu" };
@@ -10,6 +12,9 @@ const IMAGES = [
 ];
 
 export default function LoginPage() {
+  const googleConfigured = isGoogleOAuthConfigured();
+  const isDev = process.env.NODE_ENV !== "production";
+
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-stone-900 lg:block">
@@ -36,12 +41,14 @@ export default function LoginPage() {
           <Link href="/" className="font-display text-3xl font-extrabold tracking-tight">
             Vivu<span className="text-orange-600">.</span>
           </Link>
-          <h1 className="mt-10 text-2xl font-semibold text-stone-900">Chào mừng bạn</h1>
+          <h1 className="mt-10 font-display text-2xl font-bold text-stone-900">Chào mừng bạn</h1>
           <p className="mt-2 text-stone-500">
             Đăng nhập để viết review về những quán ăn ngon và điểm đến thú vị khắp Việt Nam.
           </p>
           <div className="mt-8">
-            <GoogleSignInButton />
+            <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-stone-100" />}>
+              <GoogleSignInButton googleConfigured={googleConfigured} isDev={isDev} />
+            </Suspense>
           </div>
           <p className="mt-6 text-xs leading-relaxed text-stone-400">
             Bài viết của bạn sẽ được đội ngũ biên tập duyệt trước khi xuất bản.
