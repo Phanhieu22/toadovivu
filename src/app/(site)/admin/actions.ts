@@ -17,7 +17,7 @@ export async function approvePost(id: string): Promise<Result> {
   if (!admin) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
 
   try {
-    const { slug } = setPostModeration(id, { status: "published" });
+    const { slug } = await setPostModeration(id, { status: "published" });
     revalidatePath("/");
     revalidatePath("/admin");
     revalidatePath("/me");
@@ -33,7 +33,7 @@ export async function rejectPost(id: string, reason: string): Promise<Result> {
   if (!admin) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
 
   try {
-    const { slug } = setPostModeration(id, {
+    const { slug } = await setPostModeration(id, {
       status: "rejected",
       reason: reason.trim() || "Bài viết chưa đạt yêu cầu.",
     });

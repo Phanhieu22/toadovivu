@@ -2,7 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 
-const UPLOADS_ROOT = path.resolve(process.cwd(), "data", "uploads");
+const UPLOADS_ROOT = path.resolve(
+  /*turbopackIgnore: true*/ process.cwd(),
+  process.env.UPLOADS_DIR || "./data/uploads",
+);
 
 const EXT_TO_MIME: Record<string, string> = {
   ".webp": "image/webp",
@@ -22,7 +25,7 @@ export async function GET(
     return new NextResponse("Not Found", { status: 404 });
   }
 
-  const targetPath = path.resolve(UPLOADS_ROOT, ...segments);
+  const targetPath = path.resolve(/*turbopackIgnore: true*/ UPLOADS_ROOT, ...segments);
   if (!targetPath.startsWith(UPLOADS_ROOT + path.sep)) {
     return new NextResponse("Forbidden", { status: 403 });
   }

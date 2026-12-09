@@ -67,7 +67,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}/login?error=oauth_userinfo`);
     }
 
-    const profile = upsertUser({
+    const profile = await upsertUser({
       email: userInfo.email,
       full_name: userInfo.name ?? userInfo.email.split("@")[0],
       avatar_url: userInfo.picture ?? null,

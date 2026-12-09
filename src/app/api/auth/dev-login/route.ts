@@ -18,13 +18,13 @@ export async function POST(request: Request) {
 
   const profile =
     role === "admin"
-      ? upsertUser({
+      ? await upsertUser({
           email: "admin@vivu.local",
           full_name: "Quản trị viên Vivu",
           avatar_url: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80",
           forceRole: "admin",
         })
-      : upsertUser({
+      : await upsertUser({
           email: "reviewer@vivu.local",
           full_name: " Hải Đăng (Reviewer)",
           avatar_url: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80",

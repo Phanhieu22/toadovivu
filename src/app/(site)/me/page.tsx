@@ -31,7 +31,7 @@ async function MyPostsContent({ searchParams }: { searchParams: Promise<{ status
   const { profile } = await getCurrentUser();
   if (!profile) redirect("/login?next=/me");
 
-  const allPosts = listPostsByAuthor(profile.id);
+  const allPosts = await listPostsByAuthor(profile.id);
   const activeTab: PostStatus | "all" =
     rawStatus === "published" || rawStatus === "pending" || rawStatus === "draft" || rawStatus === "rejected"
       ? rawStatus

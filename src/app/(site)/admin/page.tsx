@@ -57,14 +57,15 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
   const activeTab: Exclude<PostStatus, "draft"> =
     rawTab === "published" || rawTab === "rejected" ? rawTab : "pending";
 
-  const allCounts = countPostsByStatus();
+  const [allCounts, posts] = await Promise.all([
+    countPostsByStatus(),
+    listPostsByStatus(activeTab, 50),
+  ]);
   const counts: Record<Exclude<PostStatus, "draft">, number> = {
     pending: allCounts.pending,
     published: allCounts.published,
     rejected: allCounts.rejected,
   };
-
-  const posts = listPostsByStatus(activeTab, 50);
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-24 pt-10">

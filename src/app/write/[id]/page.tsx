@@ -20,7 +20,7 @@ async function EditPost({ params }: { params: Promise<{ id: string }> }) {
   const { profile } = await getCurrentUser();
   if (!profile) redirect(`/login?next=/write/${id}`);
 
-  const post = getPostById(id);
+  const post = await getPostById(id);
   const isAdmin = profile.role === "admin";
   if (!post || (post.author_id !== profile.id && !isAdmin)) notFound();
 

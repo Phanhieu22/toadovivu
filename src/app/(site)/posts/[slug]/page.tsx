@@ -22,7 +22,7 @@ async function PostDetailContent({ params }: { params: Promise<{ slug: string }>
   const { slug } = await params;
   const { profile } = await getCurrentUser();
 
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   const isAdmin = profile?.role === "admin";
@@ -34,7 +34,7 @@ async function PostDetailContent({ params }: { params: Promise<{ slug: string }>
     notFound();
   }
 
-  const related = listPublishedPosts({ excludeId: post.id, limit: 3 });
+  const related = await listPublishedPosts({ excludeId: post.id, limit: 3 });
 
   return (
     <div>

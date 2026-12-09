@@ -24,7 +24,7 @@ export async function getCurrentUser(): Promise<{
   const session = await verifySessionToken(token);
   if (!session) return { user: null, profile: null };
 
-  const profile = getUserById(session.sub);
+  const profile = await getUserById(session.sub);
   if (!profile) return { user: null, profile: null };
 
   return { user: profile, profile };

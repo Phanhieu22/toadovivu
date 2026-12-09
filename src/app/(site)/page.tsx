@@ -54,7 +54,7 @@ async function FeedSection({ searchParams }: { searchParams: Promise<SearchParam
   const province = sp.p?.trim() || undefined;
   const query = sp.q?.trim() || undefined;
 
-  const posts = listPublishedPosts({ category, province, query, limit: 30 });
+  const posts = await listPublishedPosts({ category, province, query, limit: 30 });
   const [featured, second, third, ...rest] = posts;
 
   return (

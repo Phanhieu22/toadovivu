@@ -41,7 +41,7 @@ export async function savePost(
 
   try {
     if (input.id) {
-      const updated = updateExistingPost({
+      const updated = await updateExistingPost({
         id: input.id,
         actor: profile,
         title,
@@ -60,7 +60,7 @@ export async function savePost(
     }
 
     const slug = `${slugify(title) || "bai-viet"}-${randomId(5)}`;
-    const created = createDraftPost({
+    const created = await createDraftPost({
       authorId: profile.id,
       title,
       slug,
@@ -83,7 +83,7 @@ export async function submitPost(id: string): Promise<Result<{ status: PostStatu
   const { profile } = await getCurrentUser();
   if (!profile) return { ok: false, error: "Bạn cần đăng nhập." };
 
-  const post = getPostById(id);
+  const post = await getPostById(id);
   if (!post) return { ok: false, error: "Không tìm thấy bài viết." };
   if (post.author_id !== profile.id && profile.role !== "admin") {
     return { ok: false, error: "Bạn không có quyền thao tác bài viết này." };
@@ -99,7 +99,7 @@ export async function submitPost(id: string): Promise<Result<{ status: PostStatu
   }
 
   try {
-    const status = markPostPending(id, profile);
+    const status = await markPostPending(id, profile);
     revalidatePath("/admin");
     revalidatePath("/me");
     revalidatePath(`/posts/${post.slug}`);
@@ -114,7 +114,7 @@ export async function deletePost(id: string): Promise<Result<null>> {
   if (!profile) return { ok: false, error: "Bạn cần đăng nhập." };
 
   try {
-    removePost(id, profile);
+    await removePost(id, profile);
     revalidatePath("/me");
     revalidatePath("/admin");
     revalidatePath("/");

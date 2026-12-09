@@ -4,7 +4,10 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 
-const UPLOADS_ROOT = path.join(process.cwd(), "data", "uploads");
+const UPLOADS_ROOT = path.resolve(
+  /*turbopackIgnore: true*/ process.cwd(),
+  process.env.UPLOADS_DIR || "./data/uploads",
+);
 const MAX_BYTES = 12 * 1024 * 1024; // 12 MB
 
 const MIME_TO_EXT: Record<string, string> = {
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
 
   const safeUserFolder = user.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const filename = `${Date.now()}-${crypto.randomBytes(5).toString("hex")}.${ext}`;
-  const userDir = path.join(UPLOADS_ROOT, safeUserFolder);
+  const userDir = path.join(/*turbopackIgnore: true*/ UPLOADS_ROOT, safeUserFolder);
 
   await fs.mkdir(userDir, { recursive: true });
   const buffer = Buffer.from(await file.arrayBuffer());

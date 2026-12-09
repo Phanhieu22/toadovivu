@@ -56,7 +56,7 @@ async function HeaderUser() {
     );
   }
 
-  const pending = profile.role === "admin" ? countPostsByStatus().pending : 0;
+  const pending = profile.role === "admin" ? (await countPostsByStatus()).pending : 0;
 
   return (
     <>
