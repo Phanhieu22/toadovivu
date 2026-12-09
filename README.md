@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vivu – Website Review Du Lịch, Ẩm Thực & Nhiếp Ảnh (MVP)
 
-## Getting Started
+Nền tảng tạp chí cộng đồng chuyên về **địa điểm ăn uống ngon** và **điểm đến du lịch thú vị** khắp các tỉnh thành Việt Nam, tập trung vào trải nghiệm viết bài chèn ảnh tức thì và bố cục hình ảnh sống động chuẩn Instagram.
 
-First, run the development server:
+## Tính năng chính
+
+1. **Đăng nhập Google & Phân quyền (`client` / `admin`)** qua Supabase Auth + Row Level Security (RLS).
+2. **Luồng kiểm duyệt chặt chẽ**:
+   - Bất kỳ ai đăng nhập đều có thể viết bài review địa điểm (`draft` → `pending`).
+   - Chỉ `admin` mới có quyền **Duyệt & Đăng** (`published`) hoặc **Từ chối kèm góp ý** (`rejected`). Admin cũng có nút **Đăng ngay** trong trình soạn thảo.
+   - Nếu tác giả chỉnh sửa một bài đã đăng, bài sẽ tự động chuyển về `pending` để Admin duyệt lại (được bảo vệ bằng Postgres trigger + RLS).
+3. **Màn hình viết bài chuyên nghiệp (`/write`)**:
+   - Chèn ảnh **ngay lập tức** bằng 4 cách: kéo-thả trực tiếp từ máy tính vào dòng đang viết, dán từ clipboard (`⌘V` / `Ctrl+V`), nút **Chèn ảnh** (`⌘⇧I`), hoặc kéo từ **Kho ảnh (Photo Tray)** bên phải.
+   - Ảnh hiển thị preview tức thì (0ms chờ đợi), tự động nén sang **WebP** (tối đa `2400px`) trên trình duyệt và tải nền lên Supabase Storage.
+   - Thả thêm ảnh vào một khối ảnh có sẵn để tự động gộp thành bộ sưu tập.
+   - Thanh kiểm tra điều kiện trước khi gửi duyệt, tự động lưu nháp, đếm số từ & chế độ **Xem trước** như trang thật.
+4. **5 Bố cục ảnh phong cách Instagram** (đổi trực tiếp trên từng khối ảnh chỉ với 1 cú nhấp):
+   - **Đơn (`single`)**: Ảnh lớn giữ tỉ lệ gốc chuẩn Instagram (`4:5` dọc tới `1.91:1` ngang).
+   - **Carousel (`carousel`)**: Khung `4:5` vuốt ngang mượt mà, có bộ đếm `1/N`, chấm chỉ mục & nút điều hướng.
+   - **Đôi (`duo`)**: Hai ảnh dọc `4:5` đặt cạnh nhau đối xứng.
+   - **Lưới (`grid`)**: Lưới vuông `3×3` giống trang profile Instagram.
+   - **Mosaic (`mosaic`)**: Bố cục tạp chí 1 ảnh lớn `2×2` kết hợp các ảnh vệ tinh vuông.
+   - Kèm **Lightbox** phóng to toàn màn hình và hỗ trợ phím mũi tên `←` / `→` / `Esc`.
+
+---
+
+## Hướng dẫn cài đặt & chạy dự án
+
+### 1. Chạy thử giao diện ngay (không cần tài khoản)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở `http://localhost:3000`:
+- Trang chủ hiển thị sẵn các bài viết mẫu minh hoạ đủ 5 bố cục ảnh Instagram.
+- Truy cập `http://localhost:3000/write` để trải nghiệm ngay trình soạn thảo, kéo-thả ảnh và đổi layout trực tiếp trên trình duyệt.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Kết nối Supabase (Đăng nhập Google, Database & Lưu ảnh)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Tạo một project mới trên [Supabase](https://supabase.com).
+2. Vào **SQL Editor**, dán toàn bộ nội dung file [`supabase/schema.sql`](./supabase/schema.sql) và bấm **Run** (tự động tạo bảng `profiles`, `posts`, trigger phân quyền/duyệt bài, RLS policies và Storage bucket `post-images`).
+3. Vào **Authentication → URL Configuration**:
+   - **Site URL**: `http://localhost:3000`
+   - **Redirect URLs**: thêm `http://localhost:3000/auth/callback`
+4. Vào **Authentication → Providers → Google**: bật Google và điền `Client ID` + `Client Secret` từ Google Cloud Console.
+5. Tạo file `.env.local` từ `.env.example`:
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+Điền URL và Publishable Key (hoặc Anon Key) của project Supabase:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+6. **Cấp quyền Admin**: Sau khi đăng nhập Google lần đầu trên web, chạy câu lệnh sau trong **Supabase SQL Editor** (thay bằng email của bạn):
 
-## Deploy on Vercel
+```sql
+update public.profiles
+set role = 'admin'
+where email = 'email-cua-ban@gmail.com';
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Sau đó mở `/admin` (hoặc menu avatar góc phải → **Duyệt bài**) để duyệt các bài viết từ cộng đồng.

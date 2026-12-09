@@ -1,0 +1,63 @@
+export type Role = "client" | "admin";
+export type PostStatus = "draft" | "pending" | "published" | "rejected";
+export type Category = "food" | "travel";
+
+export interface Profile {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+  role: Role;
+}
+
+export type GalleryLayout = "single" | "carousel" | "grid" | "duo" | "mosaic";
+
+export interface GalleryImage {
+  id: string;
+  src: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
+/** Tiptap JSON node (đơn giản hoá) */
+export interface DocNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: DocNode[];
+  text?: string;
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+}
+
+export interface Post {
+  id: string;
+  author_id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_url: string | null;
+  category: Category;
+  province: string | null;
+  place_name: string | null;
+  address: string | null;
+  content: DocNode;
+  status: PostStatus;
+  reject_reason: string | null;
+  created_at: string;
+  updated_at: string;
+  submitted_at: string | null;
+  published_at: string | null;
+  author?: Pick<Profile, "full_name" | "avatar_url"> | null;
+}
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  food: "Ăn uống",
+  travel: "Du lịch",
+};
+
+export const STATUS_LABEL: Record<PostStatus, string> = {
+  draft: "Bản nháp",
+  pending: "Chờ duyệt",
+  published: "Đã đăng",
+  rejected: "Bị từ chối",
+};
