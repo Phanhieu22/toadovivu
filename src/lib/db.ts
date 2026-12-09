@@ -42,6 +42,46 @@ declare global {
   var __vivuPgInit: Promise<void> | undefined;
 }
 
+function formatPgError(err: unknown, cfg: PoolConfig): Error {
+  const e = err as { code?: string; message?: string; errors?: { code?: string; message?: string }[] };
+  const subCode = e?.code || e?.errors?.[0]?.code;
+  const target = cfg.connectionString
+    ? "DATABASE_URL"
+    : `${cfg.host ?? "localhost"}:${cfg.port ?? 5432} (DB: ${cfg.database})`;
+
+  if (subCode === "ECONNREFUSED") {
+    return new Error(
+      `Không thể kết nối tới PostgreSQL tại ${target} (ECONNREFUSED). Hãy bật PostgreSQL Server của bạn lên (hoặc chạy "docker compose up -d") và kiểm tra lại cổng kết nối trong file .env.`,
+    );
+  }
+  if (subCode === "28P01" || subCode === "28000") {
+    return new Error(
+      `Sai tài khoản hoặc mật khẩu PostgreSQL (${target}). Hãy điền đúng POSTGRES_USER và POSTGRES_PASSWORD (hoặc DATABASE_URL) trong file .env.`,
+    );
+  }
+  if (subCode === "3D000") {
+    return new Error(
+      `Database "${cfg.database ?? "vivu"}" chưa tồn tại trong PostgreSQL. Hãy chạy lệnh SQL: CREATE DATABASE ${cfg.database ?? "vivu"};`,
+    );
+  }
+  const detail = e?.message || e?.errors?.map((x) => x.message).join("; ") || String(err);
+  return new Error(`Lỗi kết nối PostgreSQL (${target}): ${detail}`);
+}
+
+async function ensureDatabaseExists(cfg: PoolConfig) {
+  if (cfg.connectionString || !cfg.database) return;
+  const safeDb = cfg.database.replace(/[^a-zA-Z0-9_]/g, "");
+  if (!safeDb || safeDb !== cfg.database) return;
+  const adminPool = new Pool({ ...cfg, database: "postgres" });
+  try {
+    await adminPool.query(`CREATE DATABASE "${safeDb}"`);
+  } catch {
+    // Bỏ qua nếu đã tồn tại hoặc user không có quyền CREATEDB
+  } finally {
+    await adminPool.end().catch(() => {});
+  }
+}
+
 export async function getPool(): Promise<Pool> {
   const cfg = getPostgresConfig();
 
@@ -52,6 +92,17 @@ export async function getPool(): Promise<Pool> {
 
   if (!globalThis.__vivuPgInit) {
     globalThis.__vivuPgInit = (async () => {
+      try {
+        await pool.query("SELECT 1");
+      } catch (firstErr) {
+        const code = (firstErr as { code?: string })?.code;
+        if (code === "3D000") {
+          await ensureDatabaseExists(cfg);
+        } else {
+          throw firstErr;
+        }
+      }
+
       await pool.query(`
         CREATE TABLE IF NOT EXISTS users (
           id          TEXT PRIMARY KEY,
@@ -131,9 +182,11 @@ export async function getPool(): Promise<Pool> {
           );
         }
       }
-    })().catch((err) => {
+    })().catch(async (err) => {
       globalThis.__vivuPgInit = undefined;
-      throw err;
+      globalThis.__vivuPgPool = undefined;
+      await pool.end().catch(() => {});
+      throw formatPgError(err, cfg);
     });
   }
 
