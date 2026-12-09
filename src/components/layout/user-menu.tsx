@@ -51,12 +51,20 @@ export function UserMenu({ profile, pending }: { profile: Profile; pending: numb
               </span>
             )}
           </div>
-          <nav className="p-1.5 text-sm" onClick={() => setOpen(false)}>
-            <Link href="/me" className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100">
+          <nav className="p-1.5 text-sm">
+            <Link
+              href="/me"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100"
+            >
               <FileText className="h-4 w-4 text-stone-400" /> Bài viết của tôi
             </Link>
             {profile.role === "admin" && (
-              <Link href="/admin" className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100">
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100"
+              >
                 <ShieldCheck className="h-4 w-4 text-stone-400" /> Duyệt bài
                 {pending > 0 && (
                   <span className="ml-auto rounded-full bg-orange-100 px-2 text-xs font-semibold text-orange-700">
@@ -66,7 +74,10 @@ export function UserMenu({ profile, pending }: { profile: Profile; pending: numb
               </Link>
             )}
             <form action="/auth/signout" method="post">
-              <button className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-stone-100">
+              <button
+                type="submit"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-stone-100"
+              >
                 <LogOut className="h-4 w-4 text-stone-400" /> Đăng xuất
               </button>
             </form>
