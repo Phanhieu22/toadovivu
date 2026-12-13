@@ -3,11 +3,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { CheckCircle2, Clock, ExternalLink, Images, MapPin, PenLine, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { countPostsByStatus, listPostsByStatus } from "@/lib/db";
+import { countLoggedInUsersByRole, countPostsByStatus, listPostsByStatus } from "@/lib/db";
 import { CATEGORY_LABEL, STATUS_LABEL, type PostStatus } from "@/lib/types";
 import { cn, docImages, formatDate } from "@/lib/utils";
 import { ModerationButtons } from "@/components/admin/moderation-buttons";
 import { AdminPreviewDrawer } from "@/components/admin/admin-preview-drawer";
+import { AdminNav } from "@/components/admin/admin-nav";
 
 export const metadata = { title: "Quản trị & Duyệt bài · Vivu" };
 
@@ -37,8 +38,8 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
           <h1 className="mt-4 font-display text-2xl font-bold text-stone-900">Khu vực dành cho Admin</h1>
           <p className="mt-2 text-sm text-stone-600">
-            Tài khoản <b>{profile.email}</b> hiện đang có quyền <b>Client</b>. Để cấp quyền Admin cho email này, bạn thêm biến môi trường sau vào{" "}
-            <code className="rounded bg-stone-200/70 px-1.5 py-0.5">.env.local</code> rồi đăng nhập lại:
+            Tài khoản <b>{profile.email}</b> hiện đang có quyền <b>Client</b>. Bạn có thể nhờ một Quản trị viên cấp quyền trong mục Quản lý tài khoản, hoặc thêm biến môi trường sau vào{" "}
+            <code className="rounded bg-stone-200/70 px-1.5 py-0.5">.env</code> rồi đăng nhập lại:
           </p>
           <pre className="mt-4 overflow-x-auto rounded-xl bg-stone-900 p-4 text-left text-xs text-stone-100">
             <code>{`ADMIN_EMAILS=${profile.email}`}</code>
@@ -57,9 +58,10 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
   const activeTab: Exclude<PostStatus, "draft"> =
     rawTab === "published" || rawTab === "rejected" ? rawTab : "pending";
 
-  const [allCounts, posts] = await Promise.all([
+  const [allCounts, posts, userStats] = await Promise.all([
     countPostsByStatus(),
     listPostsByStatus(activeTab, 50),
+    countLoggedInUsersByRole(),
   ]);
   const counts: Record<Exclude<PostStatus, "draft">, number> = {
     pending: allCounts.pending,
@@ -69,7 +71,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-24 pt-10">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-600">
             <ShieldCheck className="h-4 w-4" /> Bàn biên tập Admin
@@ -89,6 +91,8 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
           <PenLine className="h-4 w-4" /> Admin viết bài (đăng ngay)
         </Link>
       </div>
+
+      <AdminNav active="posts" pendingPosts={counts.pending} totalUsers={userStats.total} />
 
       {/* Tabs */}
       <div className="mt-6 flex flex-wrap gap-2">

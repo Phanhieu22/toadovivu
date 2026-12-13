@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FileText, LogOut, ShieldCheck } from "lucide-react";
+import { FileText, LogOut, ShieldCheck, Users } from "lucide-react";
 import type { Profile } from "@/lib/types";
 
 export function UserMenu({ profile, pending }: { profile: Profile; pending: number }) {
@@ -60,18 +60,27 @@ export function UserMenu({ profile, pending }: { profile: Profile; pending: numb
               <FileText className="h-4 w-4 text-stone-400" /> Bài viết của tôi
             </Link>
             {profile.role === "admin" && (
-              <Link
-                href="/admin"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100"
-              >
-                <ShieldCheck className="h-4 w-4 text-stone-400" /> Duyệt bài
-                {pending > 0 && (
-                  <span className="ml-auto rounded-full bg-orange-100 px-2 text-xs font-semibold text-orange-700">
-                    {pending}
-                  </span>
-                )}
-              </Link>
+              <>
+                <Link
+                  href="/admin"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100"
+                >
+                  <ShieldCheck className="h-4 w-4 text-stone-400" /> Duyệt bài
+                  {pending > 0 && (
+                    <span className="ml-auto rounded-full bg-orange-100 px-2 text-xs font-semibold text-orange-700">
+                      {pending}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/admin/users"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100"
+                >
+                  <Users className="h-4 w-4 text-stone-400" /> Quản lý tài khoản
+                </Link>
+              </>
             )}
             <form action="/auth/signout" method="post">
               <button

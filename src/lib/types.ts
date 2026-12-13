@@ -10,6 +10,20 @@ export interface Profile {
   role: Role;
 }
 
+export interface ManagedUser {
+  id: string;
+  email: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  role: Role;
+  google_id: string | null;
+  created_at: string;
+  last_login_at: string | null;
+  is_env_admin: boolean;
+  total_posts: number;
+  published_posts: number;
+}
+
 export type GalleryLayout = "single" | "carousel" | "grid" | "duo" | "mosaic";
 
 export interface GalleryImage {

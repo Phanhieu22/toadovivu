@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { Pool, type PoolConfig } from "pg";
 import { SAMPLE_POSTS } from "./sample-posts";
-import type { Category, DocNode, Post, PostStatus, Profile, Role } from "./types";
+import type { Category, DocNode, ManagedUser, Post, PostStatus, Profile, Role } from "./types";
 
 // =============================================================
 // KẾT NỐI POSTGRESQL (cấu hình trong file .env)
@@ -136,7 +136,21 @@ export async function getPool(): Promise<Pool> {
 
         CREATE INDEX IF NOT EXISTS posts_status_published_idx ON posts (status, published_at DESC);
         CREATE INDEX IF NOT EXISTS posts_author_idx ON posts (author_id, updated_at DESC);
+
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
+        UPDATE users
+        SET last_login_at = created_at
+        WHERE last_login_at IS NULL
+          AND id NOT LIKE 'sample-author-%';
       `);
+
+      const envAdmins = configuredAdminEmails();
+      if (envAdmins.length > 0) {
+        await pool.query(
+          "UPDATE users SET role = 'admin' WHERE LOWER(email) = ANY($1::text[]) AND role <> 'admin'",
+          [envAdmins],
+        );
+      }
 
       // Seed bài mẫu lần đầu nếu bảng posts đang trống
       const { rows } = await pool.query<{ cnt: string }>("SELECT COUNT(*) AS cnt FROM posts");
@@ -276,11 +290,16 @@ function mapPost(row: RawPostRow): Post {
 
 // ---------- Users ----------
 
-function configuredAdminEmails(): string[] {
+export function configuredAdminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+}
+
+export function isConfiguredAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return configuredAdminEmails().includes(email.trim().toLowerCase());
 }
 
 export async function upsertUser(input: {
@@ -289,10 +308,12 @@ export async function upsertUser(input: {
   avatar_url: string | null;
   google_id?: string | null;
   forceRole?: Role;
+  defaultRole?: Role;
 }): Promise<Profile> {
   const pool = await getPool();
   const email = input.email.trim().toLowerCase();
   const admins = configuredAdminEmails();
+  const now = new Date().toISOString();
 
   const existingRes = await pool.query<Profile>(
     "SELECT id, email, full_name, avatar_url, role FROM users WHERE email = $1",
@@ -301,26 +322,32 @@ export async function upsertUser(input: {
   const existing = existingRes.rows[0];
 
   if (existing) {
-    const nextRole: Role =
-      input.forceRole ?? (admins.includes(email) ? "admin" : existing.role);
+    const nextRole: Role = admins.includes(email)
+      ? "admin"
+      : (input.forceRole ?? existing.role);
     const updated = await pool.query<Profile>(
       `UPDATE users
-       SET full_name  = COALESCE($1, full_name),
-           avatar_url = COALESCE($2, avatar_url),
-           google_id  = COALESCE($3, google_id),
-           role       = $4
-       WHERE id = $5
+       SET full_name     = COALESCE($1, full_name),
+           avatar_url    = COALESCE($2, avatar_url),
+           google_id     = COALESCE($3, google_id),
+           role          = $4,
+           last_login_at = $5
+       WHERE id = $6
        RETURNING id, email, full_name, avatar_url, role`,
-      [input.full_name, input.avatar_url, input.google_id ?? null, nextRole, existing.id],
+      [input.full_name, input.avatar_url, input.google_id ?? null, nextRole, now, existing.id],
     );
     return updated.rows[0];
   }
 
   let role: Role = "client";
-  if (input.forceRole) {
+  if (admins.includes(email)) {
+    role = "admin";
+  } else if (input.forceRole) {
     role = input.forceRole;
+  } else if (input.defaultRole) {
+    role = input.defaultRole;
   } else if (admins.length > 0) {
-    role = admins.includes(email) ? "admin" : "client";
+    role = "client";
   } else {
     const cntRes = await pool.query<{ cnt: string }>(
       "SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin'",
@@ -330,10 +357,10 @@ export async function upsertUser(input: {
 
   const id = crypto.randomUUID();
   const inserted = await pool.query<Profile>(
-    `INSERT INTO users (id, google_id, email, full_name, avatar_url, role)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO users (id, google_id, email, full_name, avatar_url, role, created_at, last_login_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
      RETURNING id, email, full_name, avatar_url, role`,
-    [id, input.google_id ?? null, email, input.full_name, input.avatar_url, role],
+    [id, input.google_id ?? null, email, input.full_name, input.avatar_url, role, now],
   );
   return inserted.rows[0];
 }
@@ -344,7 +371,159 @@ export async function getUserById(id: string): Promise<Profile | null> {
     "SELECT id, email, full_name, avatar_url, role FROM users WHERE id = $1",
     [id],
   );
-  return rows[0] ?? null;
+  const user = rows[0] ?? null;
+  if (!user) return null;
+
+  if (isConfiguredAdminEmail(user.email) && user.role !== "admin") {
+    await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [user.id]);
+    return { ...user, role: "admin" };
+  }
+  return user;
+}
+
+interface RawManagedUserRow {
+  id: string;
+  email: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  role: Role;
+  google_id: string | null;
+  created_at: string | Date;
+  last_login_at: string | Date | null;
+  total_posts: string | number;
+  published_posts: string | number;
+}
+
+export async function listLoggedInUsers(filters: {
+  role?: Role;
+  query?: string;
+} = {}): Promise<ManagedUser[]> {
+  const pool = await getPool();
+  const envAdmins = configuredAdminEmails();
+
+  if (envAdmins.length > 0) {
+    await pool.query(
+      "UPDATE users SET role = 'admin' WHERE LOWER(email) = ANY($1::text[]) AND role <> 'admin'",
+      [envAdmins],
+    );
+  }
+
+  const where: string[] = ["(u.last_login_at IS NOT NULL OR u.google_id IS NOT NULL)"];
+  const params: unknown[] = [];
+
+  if (filters.role) {
+    params.push(filters.role);
+    where.push(`u.role = $${params.length}`);
+  }
+
+  if (filters.query?.trim()) {
+    params.push(`%${filters.query.trim()}%`);
+    const idx = `$${params.length}`;
+    where.push(`(u.email ILIKE ${idx} OR COALESCE(u.full_name, '') ILIKE ${idx})`);
+  }
+
+  const sql = `
+    SELECT
+      u.id,
+      u.email,
+      u.full_name,
+      u.avatar_url,
+      u.role,
+      u.google_id,
+      u.created_at,
+      u.last_login_at,
+      COUNT(p.id) AS total_posts,
+      COUNT(p.id) FILTER (WHERE p.status = 'published') AS published_posts
+    FROM users u
+    LEFT JOIN posts p ON p.author_id = u.id
+    WHERE ${where.join(" AND ")}
+    GROUP BY u.id
+    ORDER BY
+      CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END ASC,
+      COALESCE(u.last_login_at, u.created_at) DESC
+  `;
+
+  const { rows } = await pool.query<RawManagedUserRow>(sql, params);
+  return rows.map((row) => {
+    const emailLower = row.email.trim().toLowerCase();
+    const isEnvAdmin = envAdmins.includes(emailLower);
+    return {
+      id: row.id,
+      email: row.email,
+      full_name: row.full_name,
+      avatar_url: row.avatar_url,
+      role: isEnvAdmin ? "admin" : row.role,
+      google_id: row.google_id,
+      created_at: toIso(row.created_at) ?? new Date().toISOString(),
+      last_login_at: toIso(row.last_login_at),
+      is_env_admin: isEnvAdmin,
+      total_posts: Number(row.total_posts ?? 0),
+      published_posts: Number(row.published_posts ?? 0),
+    };
+  });
+}
+
+export async function countLoggedInUsersByRole(): Promise<{
+  total: number;
+  admin: number;
+  client: number;
+  envAdminEmails: string[];
+}> {
+  const pool = await getPool();
+  const envAdmins = configuredAdminEmails();
+  if (envAdmins.length > 0) {
+    await pool.query(
+      "UPDATE users SET role = 'admin' WHERE LOWER(email) = ANY($1::text[]) AND role <> 'admin'",
+      [envAdmins],
+    );
+  }
+
+  const { rows } = await pool.query<{ role: Role; cnt: string }>(
+    `SELECT role, COUNT(*) AS cnt
+     FROM users
+     WHERE last_login_at IS NOT NULL OR google_id IS NOT NULL
+     GROUP BY role`,
+  );
+
+  let admin = 0;
+  let client = 0;
+  for (const r of rows) {
+    if (r.role === "admin") admin = Number(r.cnt);
+    else client = Number(r.cnt);
+  }
+  return {
+    total: admin + client,
+    admin,
+    client,
+    envAdminEmails: envAdmins,
+  };
+}
+
+export async function updateUserRole(targetUserId: string, nextRole: Role, actor: Profile): Promise<void> {
+  if (actor.role !== "admin") {
+    throw new Error("Chỉ Quản trị viên mới có quyền phân quyền tài khoản.");
+  }
+  if (actor.id === targetUserId && nextRole !== "admin") {
+    throw new Error("Bạn không thể tự thu hồi quyền Admin của chính mình.");
+  }
+
+  const pool = await getPool();
+  const { rows } = await pool.query<{ id: string; email: string; role: Role }>(
+    "SELECT id, email, role FROM users WHERE id = $1 AND (last_login_at IS NOT NULL OR google_id IS NOT NULL)",
+    [targetUserId],
+  );
+  const target = rows[0];
+  if (!target) {
+    throw new Error("Không tìm thấy tài khoản người dùng đã đăng nhập.");
+  }
+
+  if (nextRole === "client" && isConfiguredAdminEmail(target.email)) {
+    throw new Error(
+      `Tài khoản ${target.email} đang được cấu hình làm Admin trong biến ADMIN_EMAILS (.env). Hãy giữ quyền Admin hoặc chỉnh sửa file .env.`,
+    );
+  }
+
+  await pool.query("UPDATE users SET role = $1 WHERE id = $2", [nextRole, targetUserId]);
 }
 
 // ---------- Posts ----------

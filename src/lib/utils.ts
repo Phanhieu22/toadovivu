@@ -67,6 +67,17 @@ export function formatDate(iso: string | null) {
   }).format(new Date(iso));
 }
 
+export function formatDateTime(iso: string | null) {
+  if (!iso) return "";
+  return new Intl.DateTimeFormat("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }

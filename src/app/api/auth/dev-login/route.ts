@@ -26,9 +26,9 @@ export async function POST(request: Request) {
         })
       : await upsertUser({
           email: "reviewer@vivu.local",
-          full_name: " Hải Đăng (Reviewer)",
+          full_name: "Hải Đăng (Reviewer)",
           avatar_url: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80",
-          forceRole: "client",
+          defaultRole: "client",
         });
 
   const jwt = await signSessionToken({
