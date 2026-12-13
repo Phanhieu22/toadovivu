@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { deleteObject } from "@/lib/storage";
 import {
   createDraftPost,
   getPostById,
@@ -114,7 +115,20 @@ export async function deletePost(id: string): Promise<Result<null>> {
   if (!profile) return { ok: false, error: "Bạn cần đăng nhập." };
 
   try {
+    const post = await getPostById(id);
     await removePost(id, profile);
+
+    if (post) {
+      const urls = new Set<string>(docImages(post.content));
+      if (post.cover_url) urls.add(post.cover_url);
+      const prefix = "/api/uploads/";
+      await Promise.allSettled(
+        Array.from(urls)
+          .filter((u) => u.startsWith(prefix))
+          .map((u) => deleteObject(u.slice(prefix.length))),
+      );
+    }
+
     revalidatePath("/me");
     revalidatePath("/admin");
     revalidatePath("/");

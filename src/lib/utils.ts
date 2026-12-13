@@ -44,6 +44,20 @@ export function docImages(node: DocNode | undefined): string[] {
   return out;
 }
 
+/** Ước tính số phút đọc: ~200 từ/phút + ~8 giây mỗi ảnh */
+export function readingMinutes(node: DocNode | undefined): number {
+  if (!node) return 1;
+  let words = 0;
+  let images = 0;
+  const walk = (n: DocNode) => {
+    if (n.type === "text" && n.text) words += n.text.trim().split(/\s+/).filter(Boolean).length;
+    if (n.type === "gallery") images += ((n.attrs?.images as unknown[] | undefined) ?? []).length;
+    n.content?.forEach(walk);
+  };
+  walk(node);
+  return Math.max(1, Math.round(words / 200 + (images * 8) / 60));
+}
+
 export function formatDate(iso: string | null) {
   if (!iso) return "";
   return new Intl.DateTimeFormat("vi-VN", {

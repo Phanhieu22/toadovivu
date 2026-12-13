@@ -16,6 +16,8 @@ const display = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
+  // Dùng để chuyển đường dẫn ảnh tương đối (/api/uploads/...) thành URL tuyệt đối cho OG/Twitter
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "Vivu – Ăn ngon, đi xa, chụp đẹp",
   description: "Review quán ăn ngon và điểm đến thú vị khắp 34 tỉnh thành Việt Nam, qua ống kính của cộng đồng.",
 };

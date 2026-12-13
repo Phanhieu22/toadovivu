@@ -1,13 +1,8 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { putObject } from "@/lib/storage";
 
-const UPLOADS_ROOT = path.resolve(
-  /*turbopackIgnore: true*/ process.cwd(),
-  process.env.UPLOADS_DIR || "./data/uploads",
-);
 const MAX_BYTES = 12 * 1024 * 1024; // 12 MB
 
 const MIME_TO_EXT: Record<string, string> = {
@@ -45,11 +40,18 @@ export async function POST(request: Request) {
 
   const safeUserFolder = user.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const filename = `${Date.now()}-${crypto.randomBytes(5).toString("hex")}.${ext}`;
-  const userDir = path.join(/*turbopackIgnore: true*/ UPLOADS_ROOT, safeUserFolder);
-
-  await fs.mkdir(userDir, { recursive: true });
+  const key = `${safeUserFolder}/${filename}`;
   const buffer = Buffer.from(await file.arrayBuffer());
-  await fs.writeFile(path.join(userDir, filename), buffer);
+
+  try {
+    await putObject(key, buffer, file.type === "image/jpg" ? "image/jpeg" : file.type);
+  } catch (err) {
+    console.error("[upload] MinIO putObject failed:", err);
+    return NextResponse.json(
+      { error: "Không thể lưu ảnh lên kho lưu trữ. Vui lòng thử lại." },
+      { status: 502 },
+    );
+  }
 
   return NextResponse.json({
     url: `/api/uploads/${safeUserFolder}/${filename}`,

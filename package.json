@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "node --env-file=.env scripts/seed-samples.mjs",
-    "seed:reset": "node --env-file=.env scripts/seed-samples.mjs --reset"
+    "seed:reset": "node --env-file=.env scripts/seed-samples.mjs --reset",
+    "storage:up": "docker compose up -d",
+    "storage:down": "docker compose down",
+    "storage:migrate": "node --env-file=.env scripts/migrate-uploads-to-minio.mjs"
   },
   "dependencies": {
     "@tiptap/core": "^3.35.2",
@@ -18,6 +21,7 @@
     "@tiptap/starter-kit": "^3.35.2",
     "jose": "^6.3.1",
     "lucide-react": "^1.89.0",
+    "minio": "^8.0.7",
     "next": "16.5.1",
     "pg": "^8.23.1",
     "react": "19.3.1",

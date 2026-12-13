@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -25,11 +26,51 @@ interface Props {
   edit?: GalleryEditHandlers;
 }
 
+/** Chiều cao tối đa của một ảnh/carousel để luôn nằm gọn trong màn hình */
+const MAX_MEDIA_HEIGHT = "80svh";
+
 /** Giới hạn tỉ lệ giống Instagram: dọc tối đa 4:5, ngang tối đa 1.91:1 */
-function instaRatio(img: GalleryImage) {
-  if (!img.width || !img.height) return 4 / 5;
+function instaRatio(img: GalleryImage | undefined) {
+  if (!img?.width || !img?.height) return 4 / 5;
   const r = img.width / img.height;
   return Math.min(1.91, Math.max(0.8, r));
+}
+
+/** Rộng tối đa sao cho chiều cao không vượt MAX_MEDIA_HEIGHT */
+function cappedWidth(ratio: number) {
+  return `min(100%, calc(${MAX_MEDIA_HEIGHT} * ${ratio.toFixed(4)}))`;
+}
+
+/**
+ * Lưới 6 cột ảo: ô thường chiếm 2 cột (vuông). Hàng cuối không đủ 3 ảnh
+ * thì các ảnh còn lại chia đôi hàng (3:2) để không chừa ô trống.
+ */
+function gridTileClass(i: number, n: number) {
+  if (n === 1) return "col-span-6 aspect-[3/2]";
+  const rest = n % 3;
+  if (rest === 2 && i >= n - 2) return "col-span-3 aspect-[3/2]";
+  if (rest === 1 && i >= n - 4) return "col-span-3 aspect-[3/2]";
+  return "col-span-2 aspect-square";
+}
+
+/** Đôi: ảnh lẻ cuối cùng trải hết chiều ngang, giữ cùng chiều cao hàng (8:5) */
+function duoTileClass(i: number, n: number) {
+  if (n % 2 === 1 && i === n - 1) return "col-span-2 aspect-[8/5]";
+  return "aspect-[4/5]";
+}
+
+/**
+ * Mosaic: chia nhóm 3 ảnh (1 lớn 2x2 + 2 nhỏ), xen kẽ trái/phải.
+ * Nhóm cuối thiếu ảnh được trải ngang để lấp đầy hàng.
+ */
+function mosaicTileClass(i: number, n: number) {
+  const chunk = Math.floor(i / 3);
+  const j = i % 3;
+  const chunkSize = Math.min(3, n - chunk * 3);
+  if (chunkSize === 1) return "col-span-3 aspect-[3/2]";
+  if (chunkSize === 2) return j === 0 ? "col-span-2 aspect-[2/1]" : "aspect-square";
+  if (j === 0) return chunk % 2 === 0 ? "col-span-2 row-span-2" : "col-span-2 col-start-2 row-span-2";
+  return "aspect-square";
 }
 
 export function GalleryView({ layout, images, caption, edit }: Props) {
@@ -52,43 +93,41 @@ export function GalleryView({ layout, images, caption, edit }: Props) {
     />
   );
 
+  const n = images.length;
+  const frame = "vivu-gallery-frame overflow-hidden rounded-xl";
   let body: React.ReactNode;
 
   switch (layout) {
-    case "carousel":
-      body = <Carousel images={images} edit={edit} onOpen={open} />;
+    case "carousel": {
+      const ratio = instaRatio(images[0]);
+      body = (
+        <div className={cn(frame, "mx-auto")} style={{ width: cappedWidth(ratio) }}>
+          <Carousel images={images} ratio={ratio} edit={edit} onOpen={open} />
+        </div>
+      );
       break;
+    }
 
     case "grid":
       body = (
-        <div className="grid grid-cols-3 gap-[3px]">
-          {images.map((img, i) => tile(img, i, "aspect-square"))}
+        <div className={cn(frame, "grid grid-cols-6 gap-[3px]")}>
+          {images.map((img, i) => tile(img, i, gridTileClass(i, n)))}
         </div>
       );
       break;
 
     case "duo":
       body = (
-        <div className="grid grid-cols-2 gap-[3px]">
-          {images.map((img, i) => tile(img, i, "aspect-[4/5]"))}
+        <div className={cn(frame, "grid grid-cols-2 gap-[3px]")}>
+          {images.map((img, i) => tile(img, i, duoTileClass(i, n)))}
         </div>
       );
       break;
 
     case "mosaic":
       body = (
-        <div className="grid grid-flow-dense grid-cols-3 gap-[3px]">
-          {images.map((img, i) =>
-            tile(
-              img,
-              i,
-              i % 6 === 0
-                ? "col-span-2 row-span-2 aspect-square"
-                : i % 6 === 4
-                  ? "col-span-2 col-start-2 row-span-2 aspect-square"
-                  : "aspect-square",
-            ),
-          )}
+        <div className={cn(frame, "grid grid-flow-dense grid-cols-3 gap-[3px]")}>
+          {images.map((img, i) => tile(img, i, mosaicTileClass(i, n)))}
         </div>
       );
       break;
@@ -97,26 +136,30 @@ export function GalleryView({ layout, images, caption, edit }: Props) {
     default:
       body = (
         <div className="flex flex-col gap-3">
-          {images.map((img, i) => (
-            <Tile
-              key={img.id}
-              img={img}
-              index={i}
-              total={images.length}
-              onOpen={() => open(i)}
-              edit={edit}
-              style={{ aspectRatio: instaRatio(img) }}
-            />
-          ))}
+          {images.map((img, i) => {
+            const ratio = instaRatio(img);
+            return (
+              <Tile
+                key={img.id}
+                img={img}
+                index={i}
+                total={n}
+                className="vivu-gallery-frame mx-auto rounded-xl"
+                onOpen={() => open(i)}
+                edit={edit}
+                style={{ aspectRatio: ratio, width: cappedWidth(ratio) }}
+              />
+            );
+          })}
         </div>
       );
   }
 
   return (
     <figure className="vivu-gallery my-8">
-      <div className="overflow-hidden rounded-xl">{body}</div>
+      {body}
       {caption && !edit ? (
-        <figcaption className="mt-3 text-center text-sm italic text-stone-500">{caption}</figcaption>
+        <figcaption className="mt-3 px-5 text-center text-sm italic text-stone-500 sm:px-0">{caption}</figcaption>
       ) : null}
       {lightbox !== null && (
         <Lightbox images={images} start={lightbox} onClose={() => setLightbox(null)} />
@@ -157,9 +200,10 @@ function Tile({
         src={img.src}
         alt={img.alt ?? ""}
         loading="lazy"
+        decoding="async"
         draggable={false}
         className={cn(
-          "h-full w-full object-cover transition duration-500",
+          "absolute inset-0 h-full w-full object-cover transition duration-500",
           !edit && "group-hover/tile:scale-[1.03]",
           img.uploading && "opacity-60 blur-[1px]",
         )}
@@ -238,14 +282,17 @@ function TileControls({
 
 function Carousel({
   images,
+  ratio,
   edit,
   onOpen,
 }: {
   images: Props["images"];
+  ratio: number;
   edit?: GalleryEditHandlers;
   onOpen: (i: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(0);
 
   const go = (i: number) => {
@@ -259,14 +306,45 @@ function Carousel({
     <div className="group/carousel relative bg-stone-100">
       <div
         ref={ref}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={`Bộ ảnh, ${images.length} ảnh`}
+        tabIndex={edit ? undefined : 0}
         onScroll={(e) => {
           const el = e.currentTarget;
           setIndex(Math.round(el.scrollLeft / el.clientWidth));
         }}
-        className="flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onKeyDown={(e) => {
+          if (edit) return;
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            go(index - 1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            go(index + 1);
+          }
+        }}
+        onPointerDown={(e) => {
+          pointerStart.current = { x: e.clientX, y: e.clientY };
+        }}
+        onClickCapture={(e) => {
+          // Kéo/vuốt để cuộn thì không mở lightbox
+          const s = pointerStart.current;
+          if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 6) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
+        style={{ aspectRatio: ratio }}
+        className="flex snap-x snap-mandatory overflow-x-auto outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500 [&::-webkit-scrollbar]:hidden"
       >
         {images.map((img, i) => (
-          <div key={img.id} className="h-full w-full shrink-0 snap-center">
+          <div
+            key={img.id}
+            className="h-full w-full shrink-0 snap-center"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} / ${images.length}`}
+          >
             <Tile
               img={img}
               index={i}
@@ -281,7 +359,7 @@ function Carousel({
 
       {images.length > 1 && (
         <>
-          <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
             {index + 1}/{images.length}
           </span>
           {index > 0 && (
@@ -304,15 +382,23 @@ function Carousel({
               <ChevronRight className="h-5 w-5" />
             </button>
           )}
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2">
             {images.map((img, i) => (
-              <span
+              <button
                 key={img.id}
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full transition",
-                  i === index ? "bg-white" : "bg-white/50",
-                )}
-              />
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`Xem ảnh ${i + 1}`}
+                aria-current={i === index ? "true" : undefined}
+                className="group/dot p-1"
+              >
+                <span
+                  className={cn(
+                    "block h-1.5 w-1.5 rounded-full shadow-sm transition",
+                    i === index ? "bg-white" : "bg-white/50 group-hover/dot:bg-white/80",
+                  )}
+                />
+              </button>
             ))}
           </div>
         </>
@@ -331,39 +417,95 @@ function Lightbox({
   onClose: () => void;
 }) {
   const [i, setI] = useState(start);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const prev = useCallback(() => setI((v) => (v - 1 + images.length) % images.length), [images.length]);
   const next = useCallback(() => setI((v) => (v + 1) % images.length), [images.length]);
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") prev();
       if (e.key === "ArrowRight") next();
+      if (e.key === "Tab" && dialogRef.current) {
+        // Giữ focus trong dialog
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>("button");
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
+      previouslyFocused?.focus?.();
     };
   }, [onClose, prev, next]);
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95" onClick={onClose}>
+  const navBtn =
+    "absolute rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white bottom-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2";
+
+  return createPortal(
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Ảnh ${i + 1} trên ${images.length}`}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95"
+      onClick={onClose}
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touchStart.current = { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const s = touchStart.current;
+        touchStart.current = null;
+        if (!s || images.length < 2) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - s.x;
+        const dy = t.clientY - s.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx > 0) prev();
+          else next();
+        }
+      }}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={images[i].src}
         alt={images[i].alt ?? ""}
-        className="max-h-[92vh] max-w-[94vw] object-contain"
+        className="max-h-[80svh] max-w-[94vw] select-none object-contain sm:max-h-[92vh]"
+        draggable={false}
         onClick={(e) => e.stopPropagation()}
       />
-      <button className="absolute right-5 top-5 text-white/80 hover:text-white" onClick={onClose} aria-label="Đóng">
+      <button
+        ref={closeRef}
+        type="button"
+        className="absolute right-4 top-4 rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+        onClick={onClose}
+        aria-label="Đóng"
+      >
         <X className="h-7 w-7" />
       </button>
       {images.length > 1 && (
         <>
           <button
-            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"
+            type="button"
+            className={cn(navBtn, "left-4")}
             onClick={(e) => {
               e.stopPropagation();
               prev();
@@ -373,7 +515,8 @@ function Lightbox({
             <ChevronLeft className="h-8 w-8" />
           </button>
           <button
-            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"
+            type="button"
+            className={cn(navBtn, "right-4")}
             onClick={(e) => {
               e.stopPropagation();
               next();
@@ -382,11 +525,15 @@ function Lightbox({
           >
             <ChevronRight className="h-8 w-8" />
           </button>
-          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 text-sm text-white/70">
+          <span
+            className="absolute bottom-7 left-1/2 -translate-x-1/2 text-sm text-white/70 sm:bottom-5"
+            aria-live="polite"
+          >
             {i + 1} / {images.length}
           </span>
         </>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

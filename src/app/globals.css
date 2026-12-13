@@ -100,11 +100,36 @@ body {
   font-size: 0.9em;
 }
 
-/* Trang đọc: khối ảnh tràn rộng hơn cột chữ cho cảm giác tạp chí du lịch */
-@media (min-width: 900px) {
-  article .vivu-prose > .vivu-gallery {
-    margin-left: -60px;
-    margin-right: -60px;
+/* Khối ảnh: khoảng cách trên/dưới đều nhau (rule này nằm ngoài @layer nên phải
+   đặt ở đây, class Tailwind `my-8` sẽ bị `.vivu-prose > * + *` ghi đè) */
+.vivu-prose > .vivu-gallery {
+  margin-block: 2rem;
+}
+/* Phần tử đầu tiên không cần khoảng trống phía trên (kể cả h2/h3/ảnh) */
+.vivu-prose > :first-child {
+  margin-top: 0;
+}
+
+/* Trang đọc: dùng container query theo bề rộng bài viết (đúng cả trong drawer
+   xem trước của admin/editor, không chỉ theo viewport) */
+.vivu-article {
+  container-type: inline-size;
+}
+
+/* Màn hẹp: ảnh tràn sát mép giống ảnh bìa, bỏ bo góc */
+@container (max-width: 639px) {
+  .vivu-article .vivu-prose > .vivu-gallery {
+    margin-inline: -1.25rem;
+  }
+  .vivu-article .vivu-prose > .vivu-gallery .vivu-gallery-frame {
+    border-radius: 0;
+  }
+}
+
+/* Màn rộng: khối ảnh tràn rộng hơn cột chữ cho cảm giác tạp chí du lịch */
+@container (min-width: 900px) {
+  .vivu-article .vivu-prose > .vivu-gallery {
+    margin-inline: -60px;
   }
 }
 

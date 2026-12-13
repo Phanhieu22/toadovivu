@@ -9,9 +9,9 @@ Nền tảng tạp chí cộng đồng chuyên về **địa điểm ăn uống 
   - Xác thực **Google OAuth 2.0** trực tiếp qua Next.js Route Handlers (`/api/auth/google` & `/auth/callback`).
   - Phiên đăng nhập ký bằng JWT (`jose`) lưu trong `httpOnly` cookie ([src/lib/session.ts](./src/lib/session.ts)).
   - Khi chạy local (`npm run dev`), trang `/login` có sẵn nút **Đăng nhập nhanh (Vào vai Client / Vào vai Admin)** để kiểm thử luồng viết bài → tải ảnh → gửi duyệt → Admin duyệt bài.
-- **Lưu trữ & Tối ưu ảnh nội bộ**:
+- **Lưu trữ & Tối ưu ảnh qua MinIO (Docker)**:
   - Trình duyệt tự động nén và chuyển ảnh sang **WebP** (tối đa `2400px`) trước khi tải lên `POST /api/upload`.
-  - Ảnh lưu trong thư mục `UPLOADS_DIR` (`./data/uploads`) và phục vụ qua `GET /api/uploads/[...path]`.
+  - Ảnh được lưu trên **MinIO** (S3-compatible) chạy song song qua Docker ([docker-compose.yml](./docker-compose.yml), client tại [src/lib/storage.ts](./src/lib/storage.ts)) và phục vụ qua `GET /api/uploads/[...path]` (hỗ trợ streaming, `ETag` / `304 Not Modified`, kèm fallback đọc thư mục `UPLOADS_DIR` cho ảnh cũ).
 
 ---
 
@@ -26,12 +26,18 @@ Nền tảng tạp chí cộng đồng chuyên về **địa điểm ăn uống 
 DATABASE_URL=postgresql://postgres:mat_khau_cua_ban@localhost:5432/vivu
 ```
 
-3. Chạy dự án (bảng `users` & `posts` sẽ được tự động khởi tạo):
+3. Khởi động **MinIO** trên Docker và chạy dự án (bảng `users` & `posts` cùng bucket `vivu-uploads` sẽ được tự động khởi tạo):
 
 ```bash
 npm install
+npm run storage:up
 npm run dev
 ```
+
+- **MinIO S3 API**: `http://localhost:9100` (dùng cổng `9100`/`9101` để chạy song song không xung đột với dịch vụ khác ở cổng `9000`)
+- **MinIO Web Console**: `http://localhost:9101` (đăng nhập bằng `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` trong `.env`)
+- **Chuyển ảnh cũ từ `./data/uploads` lên MinIO**: `npm run storage:migrate`
+- **Dừng MinIO**: `npm run storage:down`
 
 > **Nạp / làm mới dữ liệu bài viết mẫu:**
 > - `npm run seed` — nạp bổ sung các bài viết mẫu còn thiếu vào PostgreSQL (giữ nguyên các bài bạn đã tạo).
