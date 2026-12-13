@@ -338,3 +338,112 @@ export async function sendPostApprovedThankYouEmail(
     html: wrapEmailLayout(bodyHtml),
   });
 }
+
+export interface AdminRoleEmailContext {
+  recipientEmail: string | null | undefined;
+  recipientName?: string | null;
+  grantedByName?: string | null;
+  grantedByEmail?: string | null;
+  adminNote?: string | null;
+}
+
+/**
+ * Email 3: Gửi thông báo chúc mừng khi một thành viên vừa được Admin cấp quyền Quản trị viên (Admin).
+ */
+export async function sendAdminRoleGrantedEmail(
+  ctx: AdminRoleEmailContext,
+): Promise<SendMailResult> {
+  const appUrl = getAppUrl();
+  const adminUrl = `${appUrl}/admin`;
+  const feedbackAdminUrl = `${appUrl}/admin/feedback`;
+  const displayName = ctx.recipientName?.trim() || "bạn";
+  const actorLabel =
+    ctx.grantedByName?.trim() ||
+    ctx.grantedByEmail?.trim() ||
+    "Quản trị viên Vivu";
+  const customNote = ctx.adminNote?.trim() || "";
+  const recipientEmailDisplay = ctx.recipientEmail?.trim() || "";
+
+  const subject = `[Vivu] Chúc mừng! Tài khoản của bạn đã được cấp quyền Quản trị viên (Admin)`;
+
+  const text = [
+    `Xin chào ${displayName},`,
+    "",
+    `${actorLabel} vừa cấp quyền Quản trị viên (Admin) cho tài khoản Vivu của bạn (${recipientEmailDisplay}).`,
+    `Quyền hạn mới đã có hiệu lực ngay lập tức mà không cần đăng xuất hay đăng nhập lại.`,
+    customNote ? "" : null,
+    customNote ? `Lời nhắn từ ${actorLabel}:` : null,
+    customNote ? `"${customNote}"` : null,
+    "",
+    `Với vai trò Quản trị viên (Admin), bạn có thể:`,
+    `- Kiểm duyệt & xuất bản bài review cộng đồng (${adminUrl})`,
+    `- Đọc & phản hồi hộp thư Đóng góp ý kiến của người xem (${feedbackAdminUrl})`,
+    `- Viết bài review và đăng ngay không cần chờ duyệt (${appUrl}/write)`,
+    `- Quản lý thành viên & phân quyền tài khoản (${appUrl}/admin/users)`,
+    "",
+    `Truy cập Bàn biên tập Admin ngay tại: ${adminUrl}`,
+    "",
+    `Nếu bạn có bất kỳ thắc mắc nào về việc phân quyền này, vui lòng liên hệ đội ngũ quản trị Vivu.`,
+    "",
+    `Trân trọng,`,
+    `Đội ngũ biên tập Vivu.`,
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+
+  const customNoteHtml = customNote
+    ? `
+    <div style="margin:20px 0;padding:16px 20px;background-color:#fff7ed;border-left:4px solid #ea580c;border-radius:12px;">
+      <p style="margin:0 0 6px 0;font-size:12px;font-weight:700;color:#c2410c;">
+        💌 Lời nhắn từ ${escapeHtml(actorLabel)}
+      </p>
+      <p style="margin:0;font-size:14px;color:#431407;white-space:pre-line;">${escapeHtml(customNote)}</p>
+    </div>`
+    : "";
+
+  const bodyHtml = `
+    <p style="margin:0 0 16px 0;font-size:16px;color:#1c1917;">Xin chào <strong>${escapeHtml(displayName)}</strong>,</p>
+    <p style="margin:0 0 16px 0;">
+      <strong>${escapeHtml(actorLabel)}</strong> vừa cấp quyền <strong>Quản trị viên (Admin)</strong> cho tài khoản của bạn trên <strong>Vivu.</strong> Chào mừng bạn gia nhập Bàn biên tập!
+    </p>
+
+    ${customNoteHtml}
+
+    <div style="margin:20px 0;padding:18px 20px;background-color:#fafaf9;border:1px solid #e7e5e4;border-radius:14px;">
+      <p style="margin:0 0 10px 0;">
+        <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#1c1917;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+          ★ Admin · Có hiệu lực ngay
+        </span>
+      </p>
+      ${
+        recipientEmailDisplay
+          ? `<p style="margin:0 0 12px 0;font-size:13px;color:#57534e;"><strong>Tài khoản:</strong> ${escapeHtml(recipientEmailDisplay)} &nbsp;·&nbsp; <strong>Người cấp:</strong> ${escapeHtml(actorLabel)}</p>`
+          : ""
+      }
+      <p style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#1c1917;">Quyền hạn mới của bạn:</p>
+      <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:#44403c;">
+        <li><strong>Kiểm duyệt bài viết:</strong> Xem trước bố cục ảnh, duyệt đăng hoặc góp ý chỉnh sửa bài review cộng đồng.</li>
+        <li><strong>Hộp thư góp ý:</strong> Đọc và quản lý các ý kiến đóng góp từ người xem Vivu.</li>
+        <li><strong>Xuất bản tức thì:</strong> Viết bài review và đăng thẳng lên trang chủ không cần qua hàng chờ.</li>
+        <li><strong>Quản lý thành viên:</strong> Theo dõi danh sách tài khoản và hỗ trợ phân quyền hệ thống.</li>
+      </ul>
+    </div>
+
+    <div style="margin:24px 0 16px 0;">
+      <a href="${escapeHtml(adminUrl)}" style="display:inline-block;padding:12px 24px;background-color:#ea580c;color:#ffffff;text-decoration:none;border-radius:999px;font-size:14px;font-weight:600;">
+        Truy cập Bàn biên tập Admin
+      </a>
+    </div>
+
+    <p style="margin:0;font-size:13px;color:#78716c;">
+      Quyền Admin đã được kích hoạt sẵn trên phiên đăng nhập hiện tại của bạn. Nếu có thắc mắc về việc phân quyền này, vui lòng liên hệ đội ngũ quản trị Vivu.
+    </p>
+  `;
+
+  return deliverEmail({
+    to: ctx.recipientEmail,
+    subject,
+    text,
+    html: wrapEmailLayout(bodyHtml),
+  });
+}

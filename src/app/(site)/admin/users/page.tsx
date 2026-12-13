@@ -19,6 +19,7 @@ import {
   countPostsByStatus,
   listLoggedInUsers,
 } from "@/lib/db";
+import { isSmtpConfigured } from "@/lib/mailer";
 import type { Role } from "@/lib/types";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -133,6 +134,18 @@ async function AdminUsersContent({
         totalUsers={stats.total}
         unreadFeedbacks={feedbackCounts.unread}
       />
+
+      {!isSmtpConfigured() && (
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/60 px-4 py-3 text-xs text-amber-900">
+          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <p>
+            <b>Chế độ xem trước Email (Dev):</b> Hiện{" "}
+            <code className="rounded bg-amber-100 px-1 py-0.5">SMTP_USER</code> và{" "}
+            <code className="rounded bg-amber-100 px-1 py-0.5">SMTP_PASS</code> trong file{" "}
+            <code className="rounded bg-amber-100 px-1 py-0.5">.env</code> đang để trống nên email thông báo khi cấp quyền Admin sẽ được in ra terminal. Hãy điền thông tin SMTP để gửi email thật tới thành viên được phân quyền.
+          </p>
+        </div>
+      )}
 
       {/* Thống kê & Cấu hình .env */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -333,6 +346,8 @@ async function AdminUsersContent({
                       currentRole={user.role}
                       isEnvAdmin={user.is_env_admin}
                       isSelf={isSelf}
+                      userName={user.full_name}
+                      userEmail={user.email}
                     />
                   </div>
                 </div>

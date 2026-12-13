@@ -11,10 +11,17 @@ import {
   setPostModeration,
   updateUserRole,
 } from "@/lib/db";
-import { sendPostApprovedThankYouEmail } from "@/lib/mailer";
+import {
+  sendAdminRoleGrantedEmail,
+  sendPostApprovedThankYouEmail,
+  type SendMailResult,
+} from "@/lib/mailer";
 import type { FeedbackStatus, Role } from "@/lib/types";
 
 type Result = { ok: true } | { ok: false; error: string };
+export type ChangeRoleResult =
+  | { ok: true; mail?: SendMailResult }
+  | { ok: false; error: string };
 
 async function requireAdmin() {
   const { profile } = await getCurrentUser();
@@ -77,7 +84,11 @@ export async function rejectPost(id: string, reason: string): Promise<Result> {
   }
 }
 
-export async function changeUserRole(userId: string, nextRole: Role): Promise<Result> {
+export async function changeUserRole(
+  userId: string,
+  nextRole: Role,
+  adminNote?: string,
+): Promise<ChangeRoleResult> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, error: "Chỉ admin mới có quyền phân quyền tài khoản." };
   if (nextRole !== "admin" && nextRole !== "client") {
@@ -85,10 +96,22 @@ export async function changeUserRole(userId: string, nextRole: Role): Promise<Re
   }
 
   try {
-    await updateUserRole(userId, nextRole, admin);
+    const updated = await updateUserRole(userId, nextRole, admin);
+    let mail: SendMailResult | undefined;
+
+    if (updated.previousRole !== "admin" && updated.role === "admin") {
+      mail = await sendAdminRoleGrantedEmail({
+        recipientEmail: updated.email,
+        recipientName: updated.full_name,
+        grantedByName: admin.full_name,
+        grantedByEmail: admin.email,
+        adminNote,
+      });
+    }
+
     revalidatePath("/admin/users");
     revalidatePath("/admin");
-    return { ok: true };
+    return { ok: true, mail };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message || "Lỗi khi cập nhật quyền tài khoản." };
   }

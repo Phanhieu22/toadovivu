@@ -528,7 +528,17 @@ export async function countLoggedInUsersByRole(): Promise<{
   };
 }
 
-export async function updateUserRole(targetUserId: string, nextRole: Role, actor: Profile): Promise<void> {
+export async function updateUserRole(
+  targetUserId: string,
+  nextRole: Role,
+  actor: Profile,
+): Promise<{
+  id: string;
+  email: string;
+  full_name: string | null;
+  previousRole: Role;
+  role: Role;
+}> {
   if (actor.role !== "admin") {
     throw new Error("Chỉ Quản trị viên mới có quyền phân quyền tài khoản.");
   }
@@ -537,8 +547,13 @@ export async function updateUserRole(targetUserId: string, nextRole: Role, actor
   }
 
   const pool = await getPool();
-  const { rows } = await pool.query<{ id: string; email: string; role: Role }>(
-    "SELECT id, email, role FROM users WHERE id = $1 AND (last_login_at IS NOT NULL OR google_id IS NOT NULL)",
+  const { rows } = await pool.query<{
+    id: string;
+    email: string;
+    full_name: string | null;
+    role: Role;
+  }>(
+    "SELECT id, email, full_name, role FROM users WHERE id = $1 AND (last_login_at IS NOT NULL OR google_id IS NOT NULL)",
     [targetUserId],
   );
   const target = rows[0];
@@ -553,6 +568,14 @@ export async function updateUserRole(targetUserId: string, nextRole: Role, actor
   }
 
   await pool.query("UPDATE users SET role = $1 WHERE id = $2", [nextRole, targetUserId]);
+
+  return {
+    id: target.id,
+    email: target.email,
+    full_name: target.full_name,
+    previousRole: target.role,
+    role: nextRole,
+  };
 }
 
 // ---------- Posts ----------
