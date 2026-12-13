@@ -814,7 +814,7 @@ export function PostEditor({ isAdmin, initial, author }: Props) {
             <p className="mt-2 text-sm text-stone-500">
               {done === "published"
                 ? "Bài viết đã hiển thị công khai trên Vivu."
-                : "Cảm ơn bạn đã chia sẻ. Bài viết sẽ được hiển thị sau khi đội ngũ biên tập duyệt."}
+                : "Cảm ơn bạn đã chia sẻ! Bài viết hiện chưa đăng công khai và đang chờ Admin kiểm duyệt — chúng tôi cũng đã gửi email xác nhận cho bạn."}
             </p>
             <div className="mt-7 flex flex-col gap-2 sm:flex-row">
               <Link

@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { CheckCircle2, Clock, ExternalLink, Images, MapPin, PenLine, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Clock, ExternalLink, Images, Mail, MapPin, PenLine, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { countLoggedInUsersByRole, countPostsByStatus, listPostsByStatus } from "@/lib/db";
+import {
+  countFeedbacksByStatus,
+  countLoggedInUsersByRole,
+  countPostsByStatus,
+  listPostsByStatus,
+} from "@/lib/db";
+import { isSmtpConfigured } from "@/lib/mailer";
 import { CATEGORY_LABEL, STATUS_LABEL, type PostStatus } from "@/lib/types";
 import { cn, docImages, formatDate } from "@/lib/utils";
 import { ModerationButtons } from "@/components/admin/moderation-buttons";
@@ -58,10 +64,11 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
   const activeTab: Exclude<PostStatus, "draft"> =
     rawTab === "published" || rawTab === "rejected" ? rawTab : "pending";
 
-  const [allCounts, posts, userStats] = await Promise.all([
+  const [allCounts, posts, userStats, feedbackCounts] = await Promise.all([
     countPostsByStatus(),
     listPostsByStatus(activeTab, 50),
     countLoggedInUsersByRole(),
+    countFeedbacksByStatus(),
   ]);
   const counts: Record<Exclude<PostStatus, "draft">, number> = {
     pending: allCounts.pending,
@@ -92,7 +99,23 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
         </Link>
       </div>
 
-      <AdminNav active="posts" pendingPosts={counts.pending} totalUsers={userStats.total} />
+      <AdminNav
+        active="posts"
+        pendingPosts={counts.pending}
+        totalUsers={userStats.total}
+        unreadFeedbacks={feedbackCounts.unread}
+      />
+
+      {!isSmtpConfigured() && (
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/60 px-4 py-3 text-xs text-amber-900">
+          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <p>
+            <b>Chế độ xem trước Email (Dev):</b> Hiện <code className="rounded bg-amber-100 px-1 py-0.5">SMTP_USER</code> và{" "}
+            <code className="rounded bg-amber-100 px-1 py-0.5">SMTP_PASS</code> trong file{" "}
+            <code className="rounded bg-amber-100 px-1 py-0.5">.env</code> đang để trống nên nội dung email cảm ơn sẽ được in ra terminal. Hãy điền thông tin SMTP (ví dụ Gmail App Password) để gửi email thật tới người viết.
+          </p>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="mt-6 flex flex-wrap gap-2">
@@ -224,7 +247,11 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
 
                   {/* Actions */}
                   <div className="flex shrink-0 flex-col items-start gap-2.5 lg:items-end">
-                    <ModerationButtons postId={post.id} status={post.status} />
+                    <ModerationButtons
+                      postId={post.id}
+                      status={post.status}
+                      authorName={post.author?.full_name}
+                    />
                     <div className="flex flex-wrap items-center gap-2">
                       <AdminPreviewDrawer post={post} />
                       <Link

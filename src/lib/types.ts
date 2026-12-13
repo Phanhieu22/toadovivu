@@ -75,3 +75,28 @@ export const STATUS_LABEL: Record<PostStatus, string> = {
   published: "Đã đăng",
   rejected: "Bị từ chối",
 };
+
+export type FeedbackTopic = "general" | "feature" | "content" | "bug" | "other";
+export type FeedbackStatus = "unread" | "read";
+
+export interface Feedback {
+  id: string;
+  user_id: string | null;
+  sender_name: string | null;
+  sender_email: string | null;
+  topic: FeedbackTopic;
+  rating: number | null;
+  message: string;
+  status: FeedbackStatus;
+  created_at: string;
+  read_at: string | null;
+  user?: Pick<Profile, "full_name" | "avatar_url" | "email" | "role"> | null;
+}
+
+export const FEEDBACK_TOPIC_LABEL: Record<FeedbackTopic, string> = {
+  general: "Góp ý chung",
+  feature: "Giao diện & Tính năng",
+  content: "Nội dung & Bài review",
+  bug: "Báo lỗi kỹ thuật",
+  other: "Khác",
+};

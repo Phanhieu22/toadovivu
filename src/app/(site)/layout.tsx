@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteHeader } from "@/components/layout/site-header";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
@@ -13,7 +14,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
             </span>{" "}
             · Ăn ngon, đi xa, chụp đẹp.
           </p>
-          <p>© {2026} Vivu. Ảnh & nội dung thuộc về tác giả.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/feedback" className="font-medium text-stone-600 hover:text-stone-900">
+              Đóng góp ý kiến
+            </Link>
+            <span>© {2026} Vivu. Ảnh & nội dung thuộc về tác giả.</span>
+          </div>
         </div>
       </footer>
     </>

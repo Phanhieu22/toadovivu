@@ -2,8 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
-import { setPostModeration, updateUserRole } from "@/lib/db";
-import type { Role } from "@/lib/types";
+import {
+  getPostById,
+  getUserById,
+  markAllFeedbacksRead,
+  removeFeedback,
+  setFeedbackStatus,
+  setPostModeration,
+  updateUserRole,
+} from "@/lib/db";
+import { sendPostApprovedThankYouEmail } from "@/lib/mailer";
+import type { FeedbackStatus, Role } from "@/lib/types";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -13,12 +22,32 @@ async function requireAdmin() {
   return profile;
 }
 
-export async function approvePost(id: string): Promise<Result> {
+export async function approvePost(id: string, thankYouNote?: string): Promise<Result> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, error: "Chỉ admin mới có quyền duyệt bài." };
 
   try {
+    const existingPost = await getPostById(id);
+    if (!existingPost) return { ok: false, error: "Không tìm thấy bài viết." };
+
+    const wasAlreadyPublished = existingPost.status === "published";
     const { slug } = await setPostModeration(id, { status: "published" });
+
+    if (!wasAlreadyPublished) {
+      const author = await getUserById(existingPost.author_id);
+      await sendPostApprovedThankYouEmail({
+        authorEmail: author?.email,
+        authorName: author?.full_name,
+        postTitle: existingPost.title,
+        postSlug: slug,
+        category: existingPost.category,
+        placeName: existingPost.place_name,
+        province: existingPost.province,
+        adminNote: thankYouNote,
+        adminName: admin.full_name,
+      });
+    }
+
     revalidatePath("/");
     revalidatePath("/admin");
     revalidatePath("/me");
@@ -62,5 +91,56 @@ export async function changeUserRole(userId: string, nextRole: Role): Promise<Re
     return { ok: true };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message || "Lỗi khi cập nhật quyền tài khoản." };
+  }
+}
+
+export async function toggleFeedbackRead(
+  id: string,
+  nextStatus: FeedbackStatus,
+): Promise<Result> {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "Chỉ admin mới có quyền đọc và quản lý góp ý." };
+  if (nextStatus !== "read" && nextStatus !== "unread") {
+    return { ok: false, error: "Trạng thái không hợp lệ." };
+  }
+
+  try {
+    await setFeedbackStatus(id, nextStatus);
+    revalidatePath("/admin/feedback");
+    revalidatePath("/admin");
+    revalidatePath("/admin/users");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error)?.message || "Lỗi khi cập nhật trạng thái góp ý." };
+  }
+}
+
+export async function markAllFeedbackAsRead(): Promise<Result> {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "Chỉ admin mới có quyền quản lý góp ý." };
+
+  try {
+    await markAllFeedbacksRead();
+    revalidatePath("/admin/feedback");
+    revalidatePath("/admin");
+    revalidatePath("/admin/users");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error)?.message || "Lỗi khi đánh dấu đã đọc." };
+  }
+}
+
+export async function deleteFeedbackItem(id: string): Promise<Result> {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "Chỉ admin mới có quyền xoá góp ý." };
+
+  try {
+    await removeFeedback(id);
+    revalidatePath("/admin/feedback");
+    revalidatePath("/admin");
+    revalidatePath("/admin/users");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error)?.message || "Lỗi khi xoá góp ý." };
   }
 }

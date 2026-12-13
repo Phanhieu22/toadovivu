@@ -2,10 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FileText, LogOut, ShieldCheck, Users } from "lucide-react";
+import { FileText, LogOut, MessageSquareHeart, ShieldCheck, Users } from "lucide-react";
 import type { Profile } from "@/lib/types";
 
-export function UserMenu({ profile, pending }: { profile: Profile; pending: number }) {
+export function UserMenu({
+  profile,
+  pending,
+  unreadFeedback = 0,
+}: {
+  profile: Profile;
+  pending: number;
+  unreadFeedback?: number;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -19,6 +27,7 @@ export function UserMenu({ profile, pending }: { profile: Profile; pending: numb
   }, [open]);
 
   const initial = (profile.full_name ?? profile.email ?? "?").charAt(0).toUpperCase();
+  const totalAlerts = pending + unreadFeedback;
 
   return (
     <div ref={ref} className="relative">
@@ -34,9 +43,9 @@ export function UserMenu({ profile, pending }: { profile: Profile; pending: numb
           initial
         )}
       </button>
-      {pending > 0 && (
+      {totalAlerts > 0 && (
         <span className="pointer-events-none absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-bold text-white">
-          {pending}
+          {totalAlerts}
         </span>
       )}
 
@@ -70,6 +79,18 @@ export function UserMenu({ profile, pending }: { profile: Profile; pending: numb
                   {pending > 0 && (
                     <span className="ml-auto rounded-full bg-orange-100 px-2 text-xs font-semibold text-orange-700">
                       {pending}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/admin/feedback"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-stone-100"
+                >
+                  <MessageSquareHeart className="h-4 w-4 text-stone-400" /> Ý kiến đóng góp
+                  {unreadFeedback > 0 && (
+                    <span className="ml-auto rounded-full bg-orange-100 px-2 text-xs font-semibold text-orange-700">
+                      {unreadFeedback}
                     </span>
                   )}
                 </Link>

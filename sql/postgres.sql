@@ -37,3 +37,21 @@ CREATE TABLE IF NOT EXISTS posts (
 
 CREATE INDEX IF NOT EXISTS posts_status_published_idx ON posts (status, published_at DESC);
 CREATE INDEX IF NOT EXISTS posts_author_idx ON posts (author_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS feedbacks (
+  id           TEXT PRIMARY KEY,
+  user_id      TEXT REFERENCES users(id) ON DELETE SET NULL,
+  sender_name  TEXT,
+  sender_email TEXT,
+  topic        TEXT NOT NULL DEFAULT 'general'
+                 CHECK (topic IN ('general', 'feature', 'content', 'bug', 'other')),
+  rating       SMALLINT CHECK (rating IS NULL OR (rating >= 1 AND rating <= 5)),
+  message      TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'unread'
+                 CHECK (status IN ('unread', 'read')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  read_at      TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS feedbacks_status_created_idx ON feedbacks (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS feedbacks_created_idx ON feedbacks (created_at DESC);

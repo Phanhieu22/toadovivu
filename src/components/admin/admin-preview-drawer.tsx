@@ -41,7 +41,11 @@ export function AdminPreviewDrawer({ post }: { post: Post }) {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-5 py-3.5">
               <p className="text-sm font-semibold text-stone-800">Xem trước kiểm duyệt</p>
               <div className="flex items-center gap-3">
-                <ModerationButtons postId={post.id} status={post.status} />
+                <ModerationButtons
+                  postId={post.id}
+                  status={post.status}
+                  authorName={post.author?.full_name}
+                />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}

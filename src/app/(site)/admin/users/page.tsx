@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import {
+  countFeedbacksByStatus,
   countLoggedInUsersByRole,
   countPostsByStatus,
   listLoggedInUsers,
@@ -80,13 +81,14 @@ async function AdminUsersContent({
     rawRole === "admin" || rawRole === "client" ? rawRole : "all";
   const query = (rawQuery ?? "").trim();
 
-  const [stats, users, postCounts] = await Promise.all([
+  const [stats, users, postCounts, feedbackCounts] = await Promise.all([
     countLoggedInUsersByRole(),
     listLoggedInUsers({
       role: activeRole === "all" ? undefined : activeRole,
       query: query || undefined,
     }),
     countPostsByStatus(),
+    countFeedbacksByStatus(),
   ]);
 
   const loggedInEmailsSet = new Set(users.map((u) => u.email.toLowerCase()));
@@ -117,7 +119,12 @@ async function AdminUsersContent({
         </div>
       </div>
 
-      <AdminNav active="users" pendingPosts={postCounts.pending} totalUsers={stats.total} />
+      <AdminNav
+        active="users"
+        pendingPosts={postCounts.pending}
+        totalUsers={stats.total}
+        unreadFeedbacks={feedbackCounts.unread}
+      />
 
       {/* Thống kê & Cấu hình .env */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">

@@ -6,10 +6,12 @@ import { deleteObject } from "@/lib/storage";
 import {
   createDraftPost,
   getPostById,
+  getUserById,
   markPostPending,
   removePost,
   updateExistingPost,
 } from "@/lib/db";
+import { sendPostPendingReviewEmail } from "@/lib/mailer";
 import type { Category, DocNode, PostStatus } from "@/lib/types";
 import { docImages, docToText, randomId, slugify } from "@/lib/utils";
 
@@ -55,9 +57,31 @@ export async function savePost(
         excerpt,
       });
       if (!updated) return { ok: false, error: "Không tìm thấy bài viết." };
+
+      if (updated.previousStatus !== "pending" && updated.status === "pending") {
+        const author = await getUserById(updated.author_id);
+        await sendPostPendingReviewEmail({
+          authorEmail: author?.email,
+          authorName: author?.full_name,
+          postTitle: title,
+          postSlug: updated.slug,
+          category,
+          placeName: place_name,
+          province,
+        });
+      }
+
       revalidatePath(`/posts/${updated.slug}`);
       revalidatePath("/me");
-      return { ok: true, data: updated };
+      return {
+        ok: true,
+        data: {
+          id: updated.id,
+          slug: updated.slug,
+          status: updated.status,
+          updated_at: updated.updated_at,
+        },
+      };
     }
 
     const slug = `${slugify(title) || "bai-viet"}-${randomId(5)}`;
@@ -100,7 +124,22 @@ export async function submitPost(id: string): Promise<Result<{ status: PostStatu
   }
 
   try {
+    const wasAlreadyPending = post.status === "pending";
     const status = await markPostPending(id, profile);
+
+    if (!wasAlreadyPending) {
+      const author = await getUserById(post.author_id);
+      await sendPostPendingReviewEmail({
+        authorEmail: author?.email,
+        authorName: author?.full_name,
+        postTitle: post.title,
+        postSlug: post.slug,
+        category: post.category,
+        placeName: post.place_name,
+        province: post.province,
+      });
+    }
+
     revalidatePath("/admin");
     revalidatePath("/me");
     revalidatePath(`/posts/${post.slug}`);

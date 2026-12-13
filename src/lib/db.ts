@@ -2,7 +2,18 @@ import "server-only";
 import crypto from "node:crypto";
 import { Pool, type PoolConfig } from "pg";
 import { SAMPLE_POSTS } from "./sample-posts";
-import type { Category, DocNode, ManagedUser, Post, PostStatus, Profile, Role } from "./types";
+import type {
+  Category,
+  DocNode,
+  Feedback,
+  FeedbackStatus,
+  FeedbackTopic,
+  ManagedUser,
+  Post,
+  PostStatus,
+  Profile,
+  Role,
+} from "./types";
 
 // =============================================================
 // KẾT NỐI POSTGRESQL (cấu hình trong file .env)
@@ -142,6 +153,24 @@ export async function getPool(): Promise<Pool> {
         SET last_login_at = created_at
         WHERE last_login_at IS NULL
           AND id NOT LIKE 'sample-author-%';
+
+        CREATE TABLE IF NOT EXISTS feedbacks (
+          id           TEXT PRIMARY KEY,
+          user_id      TEXT REFERENCES users(id) ON DELETE SET NULL,
+          sender_name  TEXT,
+          sender_email TEXT,
+          topic        TEXT NOT NULL DEFAULT 'general'
+                         CHECK (topic IN ('general', 'feature', 'content', 'bug', 'other')),
+          rating       SMALLINT CHECK (rating IS NULL OR (rating >= 1 AND rating <= 5)),
+          message      TEXT NOT NULL,
+          status       TEXT NOT NULL DEFAULT 'unread'
+                         CHECK (status IN ('unread', 'read')),
+          created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          read_at      TIMESTAMPTZ
+        );
+
+        CREATE INDEX IF NOT EXISTS feedbacks_status_created_idx ON feedbacks (status, created_at DESC);
+        CREATE INDEX IF NOT EXISTS feedbacks_created_idx ON feedbacks (created_at DESC);
       `);
 
       const envAdmins = configuredAdminEmails();
@@ -668,7 +697,14 @@ export async function updateExistingPost(input: {
   place_name: string | null;
   address: string | null;
   content: DocNode;
-}): Promise<{ id: string; slug: string; status: PostStatus; updated_at: string } | null> {
+}): Promise<{
+  id: string;
+  slug: string;
+  status: PostStatus;
+  previousStatus: PostStatus;
+  author_id: string;
+  updated_at: string;
+} | null> {
   const current = await getPostById(input.id);
   if (!current) return null;
   if (current.author_id !== input.actor.id && input.actor.role !== "admin") {
@@ -705,7 +741,14 @@ export async function updateExistingPost(input: {
       input.id,
     ],
   );
-  return { id: current.id, slug: current.slug, status: nextStatus, updated_at: now };
+  return {
+    id: current.id,
+    slug: current.slug,
+    status: nextStatus,
+    previousStatus: current.status,
+    author_id: current.author_id,
+    updated_at: now,
+  };
 }
 
 export async function markPostPending(id: string, actor: Profile): Promise<PostStatus> {
@@ -761,4 +804,166 @@ export async function removePost(id: string, actor: Profile): Promise<void> {
   }
   const pool = await getPool();
   await pool.query("DELETE FROM posts WHERE id = $1", [id]);
+}
+
+// ---------- Feedbacks ----------
+
+interface RawFeedbackRow {
+  id: string;
+  user_id: string | null;
+  sender_name: string | null;
+  sender_email: string | null;
+  topic: FeedbackTopic;
+  rating: number | string | null;
+  message: string;
+  status: FeedbackStatus;
+  created_at: string | Date;
+  read_at: string | Date | null;
+  user_full_name?: string | null;
+  user_avatar_url?: string | null;
+  user_email?: string | null;
+  user_role?: Role | null;
+}
+
+function mapFeedback(row: RawFeedbackRow): Feedback {
+  return {
+    id: row.id,
+    user_id: row.user_id,
+    sender_name: row.sender_name,
+    sender_email: row.sender_email,
+    topic: row.topic,
+    rating: row.rating !== null && row.rating !== undefined ? Number(row.rating) : null,
+    message: row.message,
+    status: row.status,
+    created_at: toIso(row.created_at) ?? new Date().toISOString(),
+    read_at: toIso(row.read_at),
+    user: row.user_id
+      ? {
+          full_name: row.user_full_name ?? null,
+          avatar_url: row.user_avatar_url ?? null,
+          email: row.user_email ?? null,
+          role: row.user_role ?? "client",
+        }
+      : null,
+  };
+}
+
+export async function createFeedback(input: {
+  userId?: string | null;
+  senderName?: string | null;
+  senderEmail?: string | null;
+  topic: FeedbackTopic;
+  rating?: number | null;
+  message: string;
+}): Promise<{ id: string; created_at: string }> {
+  const pool = await getPool();
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+
+  await pool.query(
+    `INSERT INTO feedbacks (
+      id, user_id, sender_name, sender_email, topic, rating, message, status, created_at
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'unread', $8)`,
+    [
+      id,
+      input.userId ?? null,
+      input.senderName?.trim() || null,
+      input.senderEmail?.trim().toLowerCase() || null,
+      input.topic,
+      input.rating ?? null,
+      input.message.trim(),
+      now,
+    ],
+  );
+
+  return { id, created_at: now };
+}
+
+export async function listFeedbacks(filters: {
+  status?: FeedbackStatus;
+  topic?: FeedbackTopic;
+  query?: string;
+  limit?: number;
+} = {}): Promise<Feedback[]> {
+  const pool = await getPool();
+  const where: string[] = [];
+  const params: unknown[] = [];
+
+  if (filters.status) {
+    params.push(filters.status);
+    where.push(`f.status = $${params.length}`);
+  }
+  if (filters.topic) {
+    params.push(filters.topic);
+    where.push(`f.topic = $${params.length}`);
+  }
+  if (filters.query?.trim()) {
+    params.push(`%${filters.query.trim()}%`);
+    const idx = `$${params.length}`;
+    where.push(
+      `(f.message ILIKE ${idx} OR COALESCE(f.sender_name, '') ILIKE ${idx} OR COALESCE(f.sender_email, '') ILIKE ${idx} OR COALESCE(u.full_name, '') ILIKE ${idx} OR COALESCE(u.email, '') ILIKE ${idx})`,
+    );
+  }
+
+  params.push(filters.limit ?? 100);
+  const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+  const sql = `
+    SELECT
+      f.*,
+      u.full_name  AS user_full_name,
+      u.avatar_url AS user_avatar_url,
+      u.email      AS user_email,
+      u.role       AS user_role
+    FROM feedbacks f
+    LEFT JOIN users u ON u.id = f.user_id
+    ${whereSql}
+    ORDER BY
+      CASE WHEN f.status = 'unread' THEN 0 ELSE 1 END ASC,
+      f.created_at DESC
+    LIMIT $${params.length}
+  `;
+
+  const { rows } = await pool.query<RawFeedbackRow>(sql, params);
+  return rows.map(mapFeedback);
+}
+
+export async function countFeedbacksByStatus(): Promise<{
+  total: number;
+  unread: number;
+  read: number;
+}> {
+  const pool = await getPool();
+  const { rows } = await pool.query<{ status: FeedbackStatus; cnt: string }>(
+    "SELECT status, COUNT(*) AS cnt FROM feedbacks GROUP BY status",
+  );
+  let unread = 0;
+  let read = 0;
+  for (const r of rows) {
+    if (r.status === "unread") unread = Number(r.cnt);
+    else if (r.status === "read") read = Number(r.cnt);
+  }
+  return { total: unread + read, unread, read };
+}
+
+export async function setFeedbackStatus(id: string, status: FeedbackStatus): Promise<void> {
+  const pool = await getPool();
+  const readAt = status === "read" ? new Date().toISOString() : null;
+  await pool.query("UPDATE feedbacks SET status = $1, read_at = $2 WHERE id = $3", [
+    status,
+    readAt,
+    id,
+  ]);
+}
+
+export async function markAllFeedbacksRead(): Promise<void> {
+  const pool = await getPool();
+  const now = new Date().toISOString();
+  await pool.query("UPDATE feedbacks SET status = 'read', read_at = $1 WHERE status = 'unread'", [
+    now,
+  ]);
+}
+
+export async function removeFeedback(id: string): Promise<void> {
+  const pool = await getPool();
+  await pool.query("DELETE FROM feedbacks WHERE id = $1", [id]);
 }
