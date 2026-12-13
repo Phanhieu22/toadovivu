@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node --env-file=.env scripts/seed-samples.mjs",
+    "seed:reset": "node --env-file=.env scripts/seed-samples.mjs --reset"
   },
   "dependencies": {
     "@tiptap/core": "^3.35.2",

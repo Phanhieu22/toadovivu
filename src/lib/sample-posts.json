@@ -1,0 +1,1323 @@
+[
+  {
+    "id": "sample-1",
+    "author_id": "sample-author-1",
+    "author_email": "sample-author-1@vivu.local",
+    "title": "Sáng sương mù ở Cầu Đất & chiếc tiệm cà phê gỗ nhìn thẳng xuống thung lũng mây",
+    "slug": "sang-suong-mu-o-cau-dat-da-lat",
+    "excerpt": "5 giờ sáng rời trung tâm Đà Lạt, chạy dọc cung đường thông ướt sương để kịp đón biển mây tràn qua đồi chè trăm tuổi và nhấp ngụm Arabica nóng hổi.",
+    "cover_url": "https://images.unsplash.com/photo-1528127269322-539801943592?w=1600&q=80",
+    "category": "travel",
+    "province": "Lâm Đồng",
+    "place_name": "Đồi chè Cầu Đất",
+    "address": "Thôn Cầu Đất, Xã Xuân Trường, Đà Lạt",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-11-20T06:00:00Z",
+    "updated_at": "2026-11-20T06:00:00Z",
+    "submitted_at": "2026-11-20T06:00:00Z",
+    "published_at": "2026-11-20T08:30:00Z",
+    "author": {
+      "full_name": "Minh Khuê",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Nếu phải chọn một khoảnh khắc khiến mình muốn quay lại cao nguyên Lâm Đồng thêm mười lần nữa, đó chắc chắn là 5 giờ 30 sáng trên đèo hướng về Xuân Trường. Nhiệt độ ngoài trời chỉ khoảng 13 độ C, mặt đường còn ướt đẫm sương đêm và mùi nhựa thông thơm ngai ngái."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "carousel",
+            "caption": "Vuốt ngang để xem trọn khoảnh khắc biển mây chuyển màu từ 5h30 đến 7h sáng (Bố cục Carousel)",
+            "images": [
+              {
+                "id": "s1-1",
+                "src": "https://images.unsplash.com/photo-1528127269322-539801943592?w=1400&q=80",
+                "alt": "Sương sớm cao nguyên"
+              },
+              {
+                "id": "s1-2",
+                "src": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1400&q=80",
+                "alt": "Thung lũng ánh bình minh"
+              },
+              {
+                "id": "s1-3",
+                "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1400&q=80",
+                "alt": "Biển mây buổi sớm"
+              },
+              {
+                "id": "s1-4",
+                "src": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1400&q=80",
+                "alt": "Ly cà phê nóng buổi sáng"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Góc máy đẹp nhất và thời điểm vàng cho dân nhiếp ảnh" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Đừng dừng ở cổng chính nơi đông khách check-in. Hãy đi sâu thêm khoảng 800 mét về phía sườn đồi hướng Đông Nam. Tiêu cự "
+            },
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "70-200mm" },
+            {
+              "type": "text",
+              "text": " sẽ giúp bạn nén các lớp đồi chè xếp chồng lên nhau cùng những tua-bin gió trắng muốt phía chân trời."
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ánh sáng xiên của 30 phút đầu tiên sau bình minh biến từng luống chè xanh thẫm thành những dải lụa ánh vàng."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "mosaic",
+            "caption": "Tổ hợp góc rộng và cận cảnh lá chè đọng sương (Bố cục Mosaic)",
+            "images": [
+              {
+                "id": "s1-5",
+                "src": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&q=80"
+              },
+              {
+                "id": "s1-6",
+                "src": "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=900&q=80"
+              },
+              {
+                "id": "s1-7",
+                "src": "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=900&q=80"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-2",
+    "author_id": "sample-author-2",
+    "author_email": "sample-author-2@vivu.local",
+    "title": "Một chiều lang thang phố cổ Hà Nội: từ bát phở bò gầu giòn tới ly cà phê trứng ngõ nhỏ",
+    "slug": "mot-chieu-am-thuc-pho-co-ha-noi",
+    "excerpt": "Hành trình ăn sập 4 con phố cổ chỉ bằng đôi chân và chiếc máy ảnh 35mm: nước dùng trong veo ngọt xương, quẩy nóng giòn và lớp kem trứng béo ngậy.",
+    "cover_url": "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=1600&q=80",
+    "category": "food",
+    "province": "Hà Nội",
+    "place_name": "Phố Hàng Điếu & Đinh Tiên Hoàng",
+    "address": "Quận Hoàn Kiếm, Hà Nội",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-11-24T10:00:00Z",
+    "updated_at": "2026-11-24T10:00:00Z",
+    "submitted_at": "2026-11-24T10:00:00Z",
+    "published_at": "2026-11-24T14:15:00Z",
+    "author": {
+      "full_name": "Hoàng Nam",
+      "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ẩm thực Hà Nội đẹp nhất khi bạn không vội. Ngồi trên chiếc ghế nhựa thấp nơi vỉa hè Hàng Điếu, nhìn làn khói bốc lên từ nồi nước dùng ninh xương suốt 12 tiếng quyện với nắng chiều xiên qua tán sấu già — tự nhiên thấy mọi bức ảnh đều có hồn."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Phở bò gầu giòn nóng hổi & góc bếp đỏ lửa quen thuộc (Bố cục Đôi 4:5)",
+            "images": [
+              {
+                "id": "s2-1",
+                "src": "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=1200&q=80"
+              },
+              {
+                "id": "s2-2",
+                "src": "https://images.unsplash.com/photo-1555126634-323283e090fa?w=1200&q=80"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Thực đơn 3 điểm dừng chân trong một buổi chiều" }]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "15:30 – Phở bò tái gầu:" },
+                    { "type": "text", "text": " Nước trong, vị thanh của thảo quả và gừng nướng, bánh phở mềm mượt." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "16:45 – Bánh mì sốt vang & nem cuốn:" },
+                    { "type": "text", "text": " Vỏ bánh giòn rụm chấm cùng phần sốt sánh đậm màu gạch." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "17:30 – Cà phê trứng tầng 2 nhìn ra Hồ Gươm:" },
+                    { "type": "text", "text": " Lớp kem trứng đánh bông mịn như tiramisu phủ trên nền Robusta đậm." }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "grid",
+            "caption": "6 khung hình vuông như feed Instagram ghi lại trọn hương vị phố cổ (Bố cục Lưới 3×3)",
+            "images": [
+              { "id": "s2-3", "src": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=80" },
+              { "id": "s2-4", "src": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=900&q=80" },
+              { "id": "s2-5", "src": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&q=80" },
+              { "id": "s2-6", "src": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=900&q=80" },
+              { "id": "s2-7", "src": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=80" },
+              { "id": "s2-8", "src": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-3",
+    "author_id": "sample-author-3",
+    "author_email": "sample-author-3@vivu.local",
+    "title": "Bán đảo Sơn Trà mùa cỏ lau & cung đường biển đẹp nhất Đà Nẵng từ góc nhìn 50mm",
+    "slug": "ban-dao-son-tra-cung-duong-bien-da-nang",
+    "excerpt": "Một bên là vách núi rừng nguyên sinh xanh thẫm, một bên là mặt biển xanh ngọc bích trải dài tới tận chân trời.",
+    "cover_url": "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=1600&q=80",
+    "category": "travel",
+    "province": "Đà Nẵng",
+    "place_name": "Bán đảo Sơn Trà",
+    "address": "Phường Thọ Quang, Sơn Trà, Đà Nẵng",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-11-28T09:00:00Z",
+    "updated_at": "2026-11-28T09:00:00Z",
+    "submitted_at": "2026-11-28T09:00:00Z",
+    "published_at": "2026-11-28T11:00:00Z",
+    "author": {
+      "full_name": "Thảo Vy",
+      "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Chạy xe lên hướng Cây Đa Ngàn Năm vào khoảng 4 giờ chiều là lúc nắng dịu nhất. Mặt biển lấp lánh ánh bạc và cả thành phố Đà Nẵng hiện ra thu nhỏ phía xa sau khúc cua chữ U."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "single",
+            "caption": "Khúc cua ôm trọn vịnh biển lúc hoàng hôn buông (Bố cục Đơn)",
+            "images": [
+              {
+                "id": "s3-1",
+                "src": "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=1600&q=80",
+                "width": 1600,
+                "height": 1066
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-4",
+    "author_id": "sample-author-1",
+    "author_email": "sample-author-1@vivu.local",
+    "title": "Bún bò Huế gánh đầu hẻm Kim Long & mâm bánh bèo nậm lọc nóng hổi bên sông Hương",
+    "slug": "bun-bo-hue-va-banh-beo-kim-long",
+    "excerpt": "Vị mắm ruốc thơm nồng nhưng thanh, ớt chưng cay tê đầu lưỡi và chén bánh bèo chén mỏng tang rắc tôm chấy vàng ươm.",
+    "cover_url": "https://images.unsplash.com/photo-1547592180-85f173990554?w=1600&q=80",
+    "category": "food",
+    "province": "Huế",
+    "place_name": "Phường Kim Long",
+    "address": "Kim Long, Thành phố Huế",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-01T08:00:00Z",
+    "updated_at": "2026-12-01T08:00:00Z",
+    "submitted_at": "2026-12-01T08:00:00Z",
+    "published_at": "2026-12-01T10:00:00Z",
+    "author": {
+      "full_name": "Minh Khuê",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ở Huế, những quán ngon nhất thường chẳng có biển hiệu cầu kỳ. Chỉ vài chiếc bàn gỗ thấp dưới giàn hoa giấy ở Kim Long cũng đủ giữ chân thực khách suốt ba mươi năm."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Màu sắc ấm nóng đặc trưng của ẩm thực cố đô",
+            "images": [
+              { "id": "s4-1", "src": "https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&q=80" },
+              { "id": "s4-2", "src": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&q=80" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-5",
+    "author_id": "sample-author-4",
+    "author_email": "sample-author-4@vivu.local",
+    "title": "Hẻm nhỏ Chợ Lớn lúc lên đèn: sủi cảo tôm tươi, hủ tiếu sa tế và chè mè đen nóng hổi",
+    "slug": "hem-nho-cho-lon-luc-len-den-sui-cao-che-me-den",
+    "excerpt": "Lạc vào khu phố người Hoa Quận 5 sau 7 giờ tối — nơi ánh đèn neon đỏ vàng phản chiếu trên mặt đường ướt và mùi dầu mè thơm nức từng góc phố.",
+    "cover_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80",
+    "category": "food",
+    "province": "TP. Hồ Chí Minh",
+    "place_name": "Phố ẩm thực Hà Tôn Quyền & Châu Văn Liêm",
+    "address": "Quận 5, TP. Hồ Chí Minh",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-03T09:00:00Z",
+    "updated_at": "2026-12-03T11:30:00Z",
+    "submitted_at": "2026-12-03T10:00:00Z",
+    "published_at": "2026-12-03T11:30:00Z",
+    "author": {
+      "full_name": "Gia Huy",
+      "avatar_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Chợ Lớn về đêm mang một nhịp thở điện ảnh rất riêng. Chỉ cần gắn chiếc ống kính khẩu lớn "
+            },
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "35mm f/1.4" },
+            {
+              "type": "text",
+              "text": " đi bộ dọc đường Hà Tôn Quyền sang Châu Văn Liêm, bạn vừa có một bộ ảnh streetlife đầy màu sắc vừa no căng bụng với những xe mì gia truyền hơn nửa thế kỷ."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "carousel",
+            "caption": "Không khí tấp nập của những xe mì người Hoa dưới ánh đèn vàng Chợ Lớn",
+            "images": [
+              {
+                "id": "s5-1",
+                "src": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1400&q=80",
+                "alt": "Quán ăn đêm rực ánh đèn"
+              },
+              {
+                "id": "s5-2",
+                "src": "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=1400&q=80",
+                "alt": "Sủi cảo tôm thịt nóng hổi"
+              },
+              {
+                "id": "s5-3",
+                "src": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=1400&q=80",
+                "alt": "Tô mì sợi tươi nước dùng đậm đà"
+              },
+              {
+                "id": "s5-4",
+                "src": "https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=1400&q=80",
+                "alt": "Món ăn đường phố châu Á"
+              }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Lộ trình 3 món nhất định phải thử ở Quận 5" }]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Sủi cảo tôm nguyên con Hà Tôn Quyền:" },
+                    { "type": "text", "text": " Vỏ bánh cán mỏng vừa chín tới, bên trong là tôm tươi giòn sần sật kèm mực nước tro và cải ngọt." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Hủ tiếu sa tế nai:" },
+                    { "type": "text", "text": " Nước lèo sánh đặc đậu phộng rang xay và hơn 20 vị gia vị thảo mộc thơm nồng." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Chè mè đen & hột gà trà:" },
+                    { "type": "text", "text": " Kết thúc buổi tối bằng chén chí mà phù sánh mịn, béo bùi mà không hề gắt ngọt." }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Đi ăn Chợ Lớn vui nhất là đi nhóm 3–4 người để mỗi quán gọi vài phần nhỏ chia nhau, vừa thưởng thức trọn vị vừa còn bụng cho hàng chè cổ cuối phố."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Cận cảnh sủi cảo áp chảo giòn đáy và tô mì vịt tiềm thuốc bắc",
+            "images": [
+              { "id": "s5-5", "src": "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=1200&q=80" },
+              { "id": "s5-6", "src": "https://images.unsplash.com/photo-1552611052-33e04de081de?w=1200&q=80" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-6",
+    "author_id": "sample-author-3",
+    "author_email": "sample-author-3@vivu.local",
+    "title": "Chèo đò sớm qua thung nước Tràng An & góc nhìn toàn cảnh từ đỉnh Hang Múa",
+    "slug": "cheo-do-som-qua-thung-nuoc-trang-an-ninh-binh",
+    "excerpt": "Đến bến thuyền lúc 7 giờ sáng trước khi đoàn khách đông đổ về, cả mặt nước phẳng lặng như gương soi bóng những dãy núi đá vôi triệu năm tuổi.",
+    "cover_url": "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1600&q=80",
+    "category": "travel",
+    "province": "Ninh Bình",
+    "place_name": "Quần thể danh thắng Tràng An – Hang Múa",
+    "address": "Hoa Lư, Ninh Bình",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-04T06:30:00Z",
+    "updated_at": "2026-12-04T08:15:00Z",
+    "submitted_at": "2026-12-04T07:30:00Z",
+    "published_at": "2026-12-04T08:15:00Z",
+    "author": {
+      "full_name": "Thảo Vy",
+      "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Cách Hà Nội chỉ hơn một tiếng chạy cao tốc, Ninh Bình luôn là điểm trốn phố cuối tuần dễ chịu nhất. Bí quyết duy nhất để thấy một Tràng An tĩnh mặc đúng nghĩa là có mặt ở bến đò ngay chuyến đầu tiên lúc 7h00 sáng."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "mosaic",
+            "caption": "Dòng sông Ngô Đồng uốn lượn giữa những vách đá vôi phủ rêu xanh (Bố cục Mosaic)",
+            "images": [
+              { "id": "s6-1", "src": "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1400&q=80" },
+              { "id": "s6-2", "src": "https://images.unsplash.com/photo-1573790387438-4da905039392?w=1000&q=80" },
+              { "id": "s6-3", "src": "https://images.unsplash.com/photo-1504457047772-27faf1c00561?w=1000&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Chọn tuyến thuyền nào đẹp và vắng nhất?" }]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Tuyến 2 (Đền Thánh Cao Sơn – Hành Cung Vũ Lâm):" },
+                    { "type": "text", "text": " Cân bằng hoàn hảo giữa hang nước ngắn, thung nước rộng và thuỷ đình cổ kính trên mặt hồ." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Tuyến 3 (Hang Đột):" },
+                    { "type": "text", "text": " Đi xuyên hang nước dài hơn 1km mát lạnh, rất hợp cho buổi trưa nắng gắt." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "marks": [{ "type": "bold" }], "text": "Buổi chiều leo 486 bậc đá Hang Múa:" },
+                    { "type": "text", "text": " Đợi nắng hoàng hôn nhuộm cam cả cánh đồng Tam Cốc phía dưới chân núi." }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "single",
+            "caption": "Khung cảnh non nước hùng vĩ nhìn từ độ cao chim bay",
+            "images": [
+              {
+                "id": "s6-4",
+                "src": "https://images.unsplash.com/photo-1528127269322-539801943592?w=1600&q=80",
+                "width": 1600,
+                "height": 1000
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-7",
+    "author_id": "sample-author-2",
+    "author_email": "sample-author-2@vivu.local",
+    "title": "Foodtour Hải Phòng trong 6 tiếng: bánh đa cua đồng đỏ au, bánh mì que cay & dừa dầm Lạch Tray",
+    "slug": "foodtour-hai-phong-6-tieng-banh-da-cua-dua-dam",
+    "excerpt": "Bắt chuyến tàu hoả sáng sớm xuống đất Cảng, thuê một chiếc xe máy nhỏ và bắt đầu hành trình càn quét những quán vỉa hè ngon nức tiếng.",
+    "cover_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80",
+    "category": "food",
+    "province": "Hải Phòng",
+    "place_name": "Khu ẩm thực Lạch Tray & Cát Dài",
+    "address": "Quận Ngô Quyền, Hải Phòng",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-05T11:00:00Z",
+    "updated_at": "2026-12-05T13:20:00Z",
+    "submitted_at": "2026-12-05T12:00:00Z",
+    "published_at": "2026-12-05T13:20:00Z",
+    "author": {
+      "full_name": "Hoàng Nam",
+      "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Không phải ngẫu nhiên mà bản đồ foodtour Hải Phòng trở thành hiện tượng suốt vài năm qua. Đồ ăn đất Cảng hào sảng đúng như tính cách người dân nơi đây: bát bánh đa đầy ắp chả lá lốt, tôm lột, bề bề và mảng gạch cua đồng béo ngậy."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "grid",
+            "caption": "6 món ngon nối tiếp nhau từ sáng tới xế chiều quanh ga Hải Phòng (Bố cục Lưới)",
+            "images": [
+              { "id": "s7-1", "src": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=80" },
+              { "id": "s7-2", "src": "https://images.unsplash.com/photo-1555126634-323283e090fa?w=900&q=80" },
+              { "id": "s7-3", "src": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=900&q=80" },
+              { "id": "s7-4", "src": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80" },
+              { "id": "s7-5", "src": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=900&q=80" },
+              { "id": "s7-6", "src": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Chi phí cực kỳ dễ chịu cho một chuyến đi trong ngày" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Tổng chi phí ăn uống cho cả ngày gồm bánh đa cua (45.000đ), ốc xào dừa và nem cua bể chợ Cát Bi (80.000đ), bánh mì cay pate cột đèn (5.000đ/chiếc) cùng cốc dừa dầm mát lạnh (30.000đ) chưa tới "
+            },
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "250.000đ/người" },
+            { "type": "text", "text": ". Đừng quên mua thêm chục bánh mì que nóng giòn trước khi lên chuyến tàu chiều về lại Hà Nội!" }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-8",
+    "author_id": "sample-author-1",
+    "author_email": "sample-author-1@vivu.local",
+    "title": "Săn mây Y Tý trên độ cao 2.000m: bản làng trình tường đất ẩn hiện giữa biển sương trắng",
+    "slug": "san-may-y-ty-lao-cai-ban-lang-trinh-tuong",
+    "excerpt": "Con đường biên giới men theo sườn núi Ngải Thầu Thượng mở ra đại dương mây cuồn cuộn dưới chân, nơi những mái nhà nấm của người Hà Nhì thấp thoáng trong nắng sớm.",
+    "cover_url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80",
+    "category": "travel",
+    "province": "Lào Cai",
+    "place_name": "Đỉnh Ngải Thầu Thượng – Xã Y Tý",
+    "address": "Huyện Bát Xát, Lào Cai",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-06T05:30:00Z",
+    "updated_at": "2026-12-06T07:45:00Z",
+    "submitted_at": "2026-12-06T06:45:00Z",
+    "published_at": "2026-12-06T07:45:00Z",
+    "author": {
+      "full_name": "Minh Khuê",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Khác với vẻ nhộn nhịp của Sa Pa, Y Tý vẫn giữ nguyên nét hoang sơ và tĩnh lặng của vùng cao biên viễn. Đêm qua trời đổ mưa nhẹ, sáng nay gió đứng — đó chính là công thức hoàn hảo để biển mây đặc quánh tràn kín thung lũng Thiên Sinh."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "carousel",
+            "caption": "Biển mây trên cung đường Ngải Thầu Thượng từ bình minh đến khi nắng lên cao",
+            "images": [
+              { "id": "s8-1", "src": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=80" },
+              { "id": "s8-2", "src": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1400&q=80" },
+              { "id": "s8-3", "src": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1400&q=80" },
+              { "id": "s8-4", "src": "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=1400&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ở Y Tý không có tín hiệu 5G ổn định ở mọi khúc cua, nhưng bù lại mỗi lần ngước mắt lên là một khung cảnh khiến bạn quên sạch mọi thông báo điện thoại."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Lưu ý nhỏ cho chuyến đi săn mây an toàn" }]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "Kiểm tra kỹ phanh xe số và đổ đầy xăng từ trung tâm Mường Hum hoặc Trịnh Tường trước khi leo đèo." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "Mang theo pin máy ảnh dự phòng và giữ ấm trong túi áo khoác vì nhiệt độ 5h sáng ở độ cao 2.000m làm pin tụt rất nhanh." }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-9",
+    "author_id": "sample-author-4",
+    "author_email": "sample-author-4@vivu.local",
+    "title": "Bình minh trên chợ nổi Cái Răng: tô hủ tiếu ghe chòng chành sóng nước & ly cà phê kho miền Tây",
+    "slug": "binh-minh-cho-noi-cai-rang-can-tho",
+    "excerpt": "Tiếng máy đuôi tôm rộn rã từ 5 giờ sáng, những cây bẹo treo lủng lẳng khóm, dưa hấu, bí đỏ và tô hủ tiếu bốc khói chuyền tay ngay trên mạn xuồng.",
+    "cover_url": "https://images.unsplash.com/photo-1557750255-c76072a7aad1?w=1600&q=80",
+    "category": "food",
+    "province": "Cần Thơ",
+    "place_name": "Chợ nổi Cái Răng",
+    "address": "Quận Cái Răng, Cần Thơ",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-07T05:30:00Z",
+    "updated_at": "2026-12-07T06:50:00Z",
+    "submitted_at": "2026-12-07T06:10:00Z",
+    "published_at": "2026-12-07T06:50:00Z",
+    "author": {
+      "full_name": "Gia Huy",
+      "avatar_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Xuất phát từ bến Ninh Kiều khi bầu trời còn tím thẫm, chiếc ghe nhỏ rẽ sóng sông Cần Thơ đưa tụi mình vào giữa tâm điểm giao thương sông nước miền Tây đúng lúc mặt trời vừa nhô khỏi rặng bần."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "mosaic",
+            "caption": "Nhịp sống sông nước miền Tây rực rỡ sắc màu nông sản lúc rạng đông",
+            "images": [
+              { "id": "s9-1", "src": "https://images.unsplash.com/photo-1557750255-c76072a7aad1?w=1400&q=80" },
+              { "id": "s9-2", "src": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=1000&q=80" },
+              { "id": "s9-3", "src": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=1000&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Trải nghiệm ăn sáng trên mặt sông không thể quên" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Cô chủ ghe thoăn thoắt trụng bánh hủ tiếu, múc nước lèo ngọt thanh từ xương ống và củ cải trắng mà chẳng rơi một giọt nào dù sóng ghe lớn chạy ngang. Thêm một ly "
+            },
+            { "type": "text", "marks": [{ "type": "italic" }], "text": "cà phê vợt sữa đá" },
+            { "type": "text", "text": " từ chiếc xuồng kế bên áp sát mạn tàu là tròn vị buổi sáng Tây Đô." }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-10",
+    "author_id": "sample-author-3",
+    "author_email": "sample-author-3@vivu.local",
+    "title": "Một ngày lênh đênh vịnh Hạ Long trên thuyền buồm gỗ và chèo kayak xuyên hang Luồn",
+    "slug": "mot-ngay-lenh-denh-vinh-ha-long-cheo-kayak",
+    "excerpt": "Rời xa những tuyến tàu đông đúc, hành trình đi sâu vào vùng vịnh tĩnh gió mở ra hàng trăm đảo đá vôi sừng sững trên mặt nước màu lục bảo.",
+    "cover_url": "https://images.unsplash.com/photo-1528127269322-539801943592?w=1600&q=80",
+    "category": "travel",
+    "province": "Quảng Ninh",
+    "place_name": "Vịnh Hạ Long",
+    "address": "Phường Tuần Châu, Hạ Long, Quảng Ninh",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-08T12:00:00Z",
+    "updated_at": "2026-12-08T15:10:00Z",
+    "submitted_at": "2026-12-08T14:00:00Z",
+    "published_at": "2026-12-08T15:10:00Z",
+    "author": {
+      "full_name": "Thảo Vy",
+      "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Mùa thu đông từ tháng 11 đến tháng 12 là thời điểm vịnh Hạ Long quyến rũ nhất trong năm: nắng vàng hanh hao, trời trong vắt không gợn mưa và làn sương mỏng bảng lảng quanh chân đảo đá lúc chiều tà."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Mặt vịnh êm ả nhìn từ boong tàu gỗ & góc chèo kayak sát vách núi đá",
+            "images": [
+              { "id": "s10-1", "src": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80" },
+              { "id": "s10-2", "src": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1200&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Khoảnh khắc đẹp nhất trên boong thượng lúc 17h15" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Khi mặt trời lặn dần sau dãy đảo đá phía Tây, toàn bộ mặt nước chuyển từ màu xanh ngọc sang tím hồng rồi vàng cam rực rỡ. Đừng cất máy ảnh ngay khi mặt trời khuất bóng — 15 phút blue hour sau đó mới là lúc dải màu bầu trời mịn màng nhất."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-11",
+    "author_id": "sample-author-2",
+    "author_email": "sample-author-2@vivu.local",
+    "title": "Buôn Ma Thuột mùa thu hoạch cà phê chín đỏ: từ xưởng rang thủ công tới nồi bún đỏ vỉa hè",
+    "slug": "buon-ma-thuot-mua-ca-phe-chin-do-va-bun-do",
+    "excerpt": "Tháng 12 nắng gió Tây Nguyên thơm lừng mùi vỏ cà phê phơi nắng, ghé nông trại thử mẻ Fine Robusta vừa rang xong rồi sà vào hàng bún đỏ Phan Đình Giót.",
+    "cover_url": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80",
+    "category": "food",
+    "province": "Đắk Lắk",
+    "place_name": "Nông trại cà phê & Phố Phan Đình Giót",
+    "address": "TP. Buôn Ma Thuột, Đắk Lắk",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-09T07:30:00Z",
+    "updated_at": "2026-12-09T09:40:00Z",
+    "submitted_at": "2026-12-09T08:30:00Z",
+    "published_at": "2026-12-09T09:40:00Z",
+    "author": {
+      "full_name": "Hoàng Nam",
+      "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Nếu bạn từng nghĩ Robusta chỉ có vị đắng đậm truyền thống, một buổi sáng thử cupping Fine Robusta sơ chế Honey ngay tại thủ phủ cà phê Buôn Ma Thuột sẽ thay đổi hoàn toàn định kiến ấy: hậu vị ngọt mật mía, hương sô-cô-la đen và trái cây chín mọng."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "mosaic",
+            "caption": "Từ hạt cà phê chín mọng trên cành đến chiết xuất thủ công ấm áp",
+            "images": [
+              { "id": "s11-1", "src": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1400&q=80" },
+              { "id": "s11-2", "src": "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1000&q=80" },
+              { "id": "s11-3", "src": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1000&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Chiều xuống ăn bún đỏ nóng hổi dưới hàng me cổ thụ" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Chỉ mở từ 4 giờ chiều trên đường Phan Đình Giót, những gánh bún đỏ với sợi bún to như bánh canh nhuộm màu hạt điều tự nhiên, ăn kèm gạch cua, tóp mỡ giòn rụm, rau cần nước và trứng cút luộc là món ăn làm ấm lòng bất cứ lữ khách nào trong gió se lạnh phố núi."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-12",
+    "author_id": "sample-author-1",
+    "author_email": "sample-author-1@vivu.local",
+    "title": "Thác Bản Giốc mùa nước xanh ngọc bích & bình minh khói bếp ở thung lũng Phong Nậm",
+    "slug": "thac-ban-gioc-va-thung-lung-phong-nam-cao-bang",
+    "excerpt": "Dòng sông Quây Sơn hiền hoà uốn quanh cánh đồng và rặng tre già ở Trùng Khánh trước khi đổ xuống ba tầng thác trắng xoá hùng vĩ nơi biên cương.",
+    "cover_url": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1600&q=80",
+    "category": "travel",
+    "province": "Cao Bằng",
+    "place_name": "Thác Bản Giốc & Thung lũng Phong Nậm",
+    "address": "Huyện Trùng Khánh, Cao Bằng",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-10T08:00:00Z",
+    "updated_at": "2026-12-10T10:25:00Z",
+    "submitted_at": "2026-12-10T09:00:00Z",
+    "published_at": "2026-12-10T10:25:00Z",
+    "author": {
+      "full_name": "Minh Khuê",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Vượt đèo Mã Phục uốn lượn 7 tầng dốc để chạm tới miền non nước Trùng Khánh, bạn sẽ hiểu vì sao Công viên địa chất toàn cầu Non nước Cao Bằng lại nằm trong danh sách mơ ước của mọi tay máy phong cảnh Việt Nam."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "carousel",
+            "caption": "Dòng thác trắng xoá đổ xuống hồ nước xanh biếc giữa núi rừng Đông Bắc",
+            "images": [
+              { "id": "s12-1", "src": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1400&q=80" },
+              { "id": "s12-2", "src": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1400&q=80" },
+              { "id": "s12-3", "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1400&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Mang theo kính lọc ND64 và chân máy vững để phơi sáng 1–2 giây sẽ biến làn nước thác Bản Giốc thành dải lụa mềm mại tương phản với vách đá rêu phong."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-13",
+    "author_id": "sample-author-4",
+    "author_email": "sample-author-4@vivu.local",
+    "title": "Bánh căn hải sản nướng khuôn đất nung & tô bún cá sứa nước lèo trong vắt buổi sáng Nha Trang",
+    "slug": "banh-can-hai-san-va-bun-ca-sua-nha-trang",
+    "excerpt": "Sau nửa tiếng dạo biển Trần Phú đón mặt trời mọc, chẳng gì tuyệt hơn đĩa bánh căn mực tươi nóng bỏng tay chấm nước mắm xoài băm chua ngọt.",
+    "cover_url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1600&q=80",
+    "category": "food",
+    "province": "Khánh Hoà",
+    "place_name": "Khu ẩm thực Tháp Bà & Phố Yersin",
+    "address": "TP. Nha Trang, Khánh Hoà",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-11T06:30:00Z",
+    "updated_at": "2026-12-11T08:00:00Z",
+    "submitted_at": "2026-12-11T07:15:00Z",
+    "published_at": "2026-12-11T08:00:00Z",
+    "author": {
+      "full_name": "Gia Huy",
+      "avatar_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ẩm thực Nha Trang quyến rũ ở độ tươi ngọt tự nhiên của hải sản đánh bắt trong đêm. Không cần nêm nếm cầu kỳ, nồi nước dùng bún cá nấu hoàn toàn từ xương cá cờ và cá thu đã trong veo mà ngọt lịm, ăn kèm sứa chân giòn sần sật."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Bữa sáng đậm hương vị biển miền Trung & nắng sớm bên vịnh Nha Trang",
+            "images": [
+              { "id": "s13-1", "src": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80" },
+              { "id": "s13-2", "src": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-14",
+    "author_id": "sample-author-3",
+    "author_email": "sample-author-3@vivu.local",
+    "title": "Rừng tràm Trà Sư mùa nước nổi: thảm bèo tấm xanh mướt dưới vòm tràm cổ thụ và đàn cò trắng",
+    "slug": "rung-tram-tra-su-mua-nuoc-noi-an-giang",
+    "excerpt": "Chiếc xuồng ba lá nhẹ nhàng rẽ lớp bèo xanh non dày đặc như tấm thảm nhung, đưa mình lọt vào thế giới tĩnh lặng chỉ còn tiếng mái chèo và chim rừng.",
+    "cover_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1600&q=80",
+    "category": "travel",
+    "province": "An Giang",
+    "place_name": "Rừng tràm Trà Sư",
+    "address": "Thị xã Tịnh Biên, An Giang",
+    "status": "published",
+    "reject_reason": null,
+    "created_at": "2026-12-12T13:00:00Z",
+    "updated_at": "2026-12-12T16:00:00Z",
+    "submitted_at": "2026-12-12T14:30:00Z",
+    "published_at": "2026-12-12T16:00:00Z",
+    "author": {
+      "full_name": "Thảo Vy",
+      "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Khoảng 8 giờ đến 9 giờ 30 sáng là khung giờ kỳ diệu nhất trong rừng tràm Trà Sư: những tia nắng xiên qua tán lá tràm đan dày phía trên, chiếu thẳng xuống thảm bèo xanh lục tạo nên những luồng sáng ray-light đẹp mê hồn."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "mosaic",
+            "caption": "Vòm rừng xanh mướt mắt và tia nắng sớm xuyên qua tán cây",
+            "images": [
+              { "id": "s14-1", "src": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400&q=80" },
+              { "id": "s14-2", "src": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000&q=80" },
+              { "id": "s14-3", "src": "https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?w=1000&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sau chuyến đò trong rừng, đừng quên ghé chòi gỗ ven kênh thưởng thức lẩu cá linh bông điên điển và bánh xèo bông điên điển giòn rụm — đặc sản chỉ xuất hiện đúng mùa nước nổi vùng Bảy Núi."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-15",
+    "author_id": "sample-reviewer",
+    "author_email": "reviewer@vivu.local",
+    "title": "Chiều hoàng hôn trên hàng thông trăm tuổi Pleiku & tô phở khô hai tô đậm vị tương đen phố núi",
+    "slug": "chieu-hoang-hon-hang-thong-pleiku-pho-kho-gia-lai",
+    "excerpt": "Con đường đất đỏ dẫn qua đồi chè Biển Hồ rợp bóng thông già trăm tuổi, khép lại bằng tô phở khô sợi mảnh dai trộn thịt bằm và hành phi thơm phức.",
+    "cover_url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&q=80",
+    "category": "food",
+    "province": "Gia Lai",
+    "place_name": "Biển Hồ Chè & Phố Nguyễn Văn Trỗi",
+    "address": "TP. Pleiku, Gia Lai",
+    "status": "pending",
+    "reject_reason": null,
+    "created_at": "2026-12-13T02:30:00Z",
+    "updated_at": "2026-12-13T03:30:00Z",
+    "submitted_at": "2026-12-13T03:30:00Z",
+    "published_at": null,
+    "author": {
+      "full_name": "Hải Đăng (Reviewer)",
+      "avatar_url": "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Pleiku đón mình bằng cơn gió se lạnh 18 độ lúc xế chiều. Con đường hàng thông trăm tuổi chạy xuyên qua nương chè xanh mướt chính là nơi ánh hoàng hôn Tây Nguyên rơi xuống đẹp nhất."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Nắng chiều xuyên qua hàng thông già & bữa tối ấm bụng với phở hai tô",
+            "images": [
+              { "id": "s15-1", "src": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&q=80" },
+              { "id": "s15-2", "src": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=1200&q=80" }
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Bí quyết ăn phở khô Gia Lai đúng điệu người bản xứ" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Đừng đổ nước súp vào tô bánh! Hãy vắt thêm chút chanh tươi, rưới tương đậu nành đen đặc trưng của Gia Lai vào tô sợi phở mảnh trộn đều, thưởng thức từng đũa khô đẫm vị rồi nhấp từng thìa nước dùng bò tái ngọt thanh ở tô bên cạnh."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-16",
+    "author_id": "sample-author-3",
+    "author_email": "sample-author-3@vivu.local",
+    "title": "Đảo Bé Lý Sơn ngày nắng pha lê: làn nước trong nhìn thấu rạn san hô & vách đá trầm tích núi lửa",
+    "slug": "dao-be-ly-son-lan-nuoc-trong-vach-da-nui-lua",
+    "excerpt": "Chỉ mất 15 phút ca-nô từ đảo Lớn sang xã đảo An Bình, mặt biển mở ra ba tầng màu xanh lam ngọc đẹp chẳng kém bất kỳ thiên đường nhiệt đới nào.",
+    "cover_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=80",
+    "category": "travel",
+    "province": "Quảng Ngãi",
+    "place_name": "Đảo Bé (Xã đảo An Bình, Lý Sơn)",
+    "address": "Đặc khu Lý Sơn, Quảng Ngãi",
+    "status": "pending",
+    "reject_reason": null,
+    "created_at": "2026-12-13T04:40:00Z",
+    "updated_at": "2026-12-13T05:15:00Z",
+    "submitted_at": "2026-12-13T05:15:00Z",
+    "published_at": null,
+    "author": {
+      "full_name": "Thảo Vy",
+      "avatar_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Vách đá bazan đen tuyền hình thành từ nham thạch núi lửa hàng triệu năm trước ôm lấy bãi cát trắng mịn và làn nước trong vắt tới mức đứng trên bờ cũng thấy đàn cá nhỏ bơi lội."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "carousel",
+            "caption": "Sắc xanh trong vắt của biển đảo Lý Sơn nhìn từ bờ đá núi lửa",
+            "images": [
+              { "id": "s16-1", "src": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1400&q=80" },
+              { "id": "s16-2", "src": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1400&q=80" },
+              { "id": "s16-3", "src": "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1400&q=80" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-17",
+    "author_id": "sample-reviewer",
+    "author_email": "reviewer@vivu.local",
+    "title": "Góc cà phê sân thượng nhìn toàn cảnh cầu Rồng phun lửa tối cuối tuần",
+    "slug": "goc-ca-phe-san-thuong-nhin-cau-rong-da-nang",
+    "excerpt": "Gợi ý chỗ ngồi thoáng mát bên bờ Đông sông Hàn để vừa nhâm nhi cold brew cam sả vừa ngắm cầu Rồng lúc 21h tối thứ Bảy.",
+    "cover_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80",
+    "category": "food",
+    "province": "Đà Nẵng",
+    "place_name": "Đường Trần Hưng Đạo",
+    "address": "Quận Sơn Trà, Đà Nẵng",
+    "status": "rejected",
+    "reject_reason": "Bài viết có chủ đề rất hấp dẫn! Tuy nhiên bạn vui lòng bổ sung tên quán cụ thể, mức giá tham khảo và thêm 2–3 bức ảnh chụp thực tế góc nhìn từ sân thượng ra cầu Rồng để bài review đầy đủ thông tin hơn trước khi xuất bản nhé.",
+    "created_at": "2026-12-11T14:00:00Z",
+    "updated_at": "2026-12-12T09:00:00Z",
+    "submitted_at": "2026-12-11T15:00:00Z",
+    "published_at": null,
+    "author": {
+      "full_name": "Hải Đăng (Reviewer)",
+      "avatar_url": "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Nếu ngại chen chúc ngay trên mặt cầu Rồng mỗi tối thứ Bảy và Chủ nhật, dãy quán cà phê tầng thượng dọc đường Trần Hưng Đạo là lựa chọn thư thả hơn rất nhiều. Bạn nên ghé từ khoảng 20h15 để chọn bàn sát lan can."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "single",
+            "caption": "Không gian quán buổi tối ấm cúng nhìn ra bờ sông",
+            "images": [
+              {
+                "id": "s17-1",
+                "src": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&q=80",
+                "width": 1400,
+                "height": 933
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-18",
+    "author_id": "sample-reviewer",
+    "author_email": "reviewer@vivu.local",
+    "title": "Kinh nghiệm cắm trại săn mây Tà Xùa 2 ngày 1 đêm tự túc cuối tuần",
+    "slug": "kinh-nghiem-cam-trai-san-may-ta-xua-son-la",
+    "excerpt": "Bản nháp ghi chú lịch trình di chuyển từ Hà Nội lên Bắc Yên, các điểm đón bình minh ở Sống lưng khủng long và thảo nguyên Tà Xùa.",
+    "cover_url": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1600&q=80",
+    "category": "travel",
+    "province": "Sơn La",
+    "place_name": "Sống lưng khủng long Tà Xùa",
+    "address": "Xã Háng Đồng, Bắc Yên, Sơn La",
+    "status": "draft",
+    "reject_reason": null,
+    "created_at": "2026-12-13T07:00:00Z",
+    "updated_at": "2026-12-13T07:20:00Z",
+    "submitted_at": null,
+    "published_at": null,
+    "author": {
+      "full_name": "Hải Đăng (Reviewer)",
+      "avatar_url": "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80"
+    },
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Đang biên tập thêm bộ ảnh chụp ở Mỏm Cá Heo và Cây Cô Đơn trước khi bấm gửi duyệt cho đội ngũ Admin..."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "attrs": {
+            "layout": "duo",
+            "caption": "Lều cắm trại đón bình minh trên biển mây Tà Xùa",
+            "images": [
+              { "id": "s18-1", "src": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&q=80" },
+              { "id": "s18-2", "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80" }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

@@ -142,28 +142,38 @@ export async function getPool(): Promise<Pool> {
       const { rows } = await pool.query<{ cnt: string }>("SELECT COUNT(*) AS cnt FROM posts");
       if (Number(rows[0]?.cnt ?? 0) === 0) {
         for (const p of SAMPLE_POSTS) {
-          await pool.query(
-            `INSERT INTO users (id, email, full_name, avatar_url, role, created_at)
-             VALUES ($1, $2, $3, $4, 'client', $5)
-             ON CONFLICT (id) DO NOTHING`,
-            [
-              p.author_id,
-              `${p.author_id}@vivu.local`,
-              p.author?.full_name ?? "Tác giả Vivu",
-              p.author?.avatar_url ?? null,
-              p.created_at,
-            ],
+          const email = (p.author_email ?? `${p.author_id}@vivu.local`).trim().toLowerCase();
+          const existingUser = await pool.query<{ id: string }>(
+            "SELECT id FROM users WHERE email = $1 OR id = $2 LIMIT 1",
+            [email, p.author_id],
           );
+          let authorId = existingUser.rows[0]?.id;
+          if (!authorId) {
+            const insertedUser = await pool.query<{ id: string }>(
+              `INSERT INTO users (id, email, full_name, avatar_url, role, created_at)
+               VALUES ($1, $2, $3, $4, 'client', $5)
+               RETURNING id`,
+              [
+                p.author_id,
+                email,
+                p.author?.full_name ?? "Tác giả Vivu",
+                p.author?.avatar_url ?? null,
+                p.created_at,
+              ],
+            );
+            authorId = insertedUser.rows[0].id;
+          }
+
           await pool.query(
             `INSERT INTO posts (
                id, author_id, title, slug, excerpt, cover_url, category,
-               province, place_name, address, content, status,
+               province, place_name, address, content, status, reject_reason,
                created_at, updated_at, submitted_at, published_at
-             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16)
-             ON CONFLICT (id) DO NOTHING`,
+             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17)
+             ON CONFLICT DO NOTHING`,
             [
               p.id,
-              p.author_id,
+              authorId,
               p.title,
               p.slug,
               p.excerpt,
@@ -174,6 +184,7 @@ export async function getPool(): Promise<Pool> {
               p.address,
               JSON.stringify(p.content),
               p.status,
+              p.reject_reason ?? null,
               p.created_at,
               p.updated_at,
               p.submitted_at,

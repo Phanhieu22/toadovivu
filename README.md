@@ -33,6 +33,10 @@ npm install
 npm run dev
 ```
 
+> **Nạp / làm mới dữ liệu bài viết mẫu:**
+> - `npm run seed` — nạp bổ sung các bài viết mẫu còn thiếu vào PostgreSQL (giữ nguyên các bài bạn đã tạo).
+> - `npm run seed:reset` — khôi phục lại toàn bộ 18 bài viết mẫu về trạng thái ban đầu (bao gồm bài đã đăng, chờ duyệt, bị từ chối và bản nháp).
+
 ### 2. Bật Đăng nhập Google OAuth (Miễn phí 100%)
 
 1. Mở [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), tạo **OAuth 2.0 Client ID** (*Web application*):
