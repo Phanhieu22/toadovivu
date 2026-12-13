@@ -15,6 +15,7 @@ import { cn, docImages, formatDate } from "@/lib/utils";
 import { ModerationButtons } from "@/components/admin/moderation-buttons";
 import { AdminPreviewDrawer } from "@/components/admin/admin-preview-drawer";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 export const metadata = { title: "Quản trị & Duyệt bài · Vivu" };
 
@@ -26,7 +27,14 @@ const TABS: { value: Exclude<PostStatus, "draft">; label: string }[] = [
 
 export default function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   return (
-    <Suspense fallback={<AdminSkeleton />}>
+    <Suspense
+      fallback={
+        <ScooterLoader
+          label="Đang ghé bàn biên tập Vivu…"
+          sublabel="Đang tải danh sách bài viết cộng đồng"
+        />
+      }
+    >
       <AdminContent searchParams={searchParams} />
     </Suspense>
   );
@@ -39,7 +47,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
 
   if (profile.role !== "admin") {
     return (
-      <main className="mx-auto max-w-xl px-5 py-20">
+      <main className="vivu-chill-reveal mx-auto max-w-xl px-5 py-20">
         <div className="rounded-3xl border border-stone-200 bg-stone-50 p-8 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
           <h1 className="mt-4 font-display text-2xl font-bold text-stone-900">Khu vực dành cho Admin</h1>
@@ -77,7 +85,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-24 pt-10">
+    <main className="vivu-chill-reveal mx-auto max-w-6xl px-5 pb-24 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-600">
@@ -276,17 +284,5 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ tab?: st
         </div>
       )}
     </main>
-  );
-}
-
-function AdminSkeleton() {
-  return (
-    <div className="mx-auto max-w-6xl animate-pulse px-5 py-12">
-      <div className="h-10 w-80 rounded bg-stone-100" />
-      <div className="mt-8 space-y-4">
-        <div className="h-44 rounded-2xl bg-stone-100" />
-        <div className="h-44 rounded-2xl bg-stone-100" />
-      </div>
-    </div>
   );
 }

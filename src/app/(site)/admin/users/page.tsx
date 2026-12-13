@@ -23,6 +23,7 @@ import type { Role } from "@/lib/types";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { UserRoleButton } from "@/components/admin/user-role-button";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 export const metadata = { title: "Quản lý tài khoản · Admin Vivu" };
 
@@ -38,7 +39,14 @@ export default function AdminUsersPage({
   searchParams: Promise<{ role?: string; q?: string }>;
 }) {
   return (
-    <Suspense fallback={<AdminUsersSkeleton />}>
+    <Suspense
+      fallback={
+        <ScooterLoader
+          label="Đang tải danh sách thành viên…"
+          sublabel="Đang đồng bộ thông tin tài khoản & phân quyền"
+        />
+      }
+    >
       <AdminUsersContent searchParams={searchParams} />
     </Suspense>
   );
@@ -55,7 +63,7 @@ async function AdminUsersContent({
 
   if (profile.role !== "admin") {
     return (
-      <main className="mx-auto max-w-xl px-5 py-20">
+      <main className="vivu-chill-reveal mx-auto max-w-xl px-5 py-20">
         <div className="rounded-3xl border border-stone-200 bg-stone-50 p-8 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
           <h1 className="mt-4 font-display text-2xl font-bold text-stone-900">Khu vực dành cho Admin</h1>
@@ -104,7 +112,7 @@ async function AdminUsersContent({
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-24 pt-10">
+    <main className="vivu-chill-reveal mx-auto max-w-6xl px-5 pb-24 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-600">
@@ -334,19 +342,5 @@ async function AdminUsersContent({
         </div>
       )}
     </main>
-  );
-}
-
-function AdminUsersSkeleton() {
-  return (
-    <div className="mx-auto max-w-6xl animate-pulse px-5 py-12">
-      <div className="h-10 w-80 rounded bg-stone-100" />
-      <div className="mt-6 h-20 rounded-2xl bg-stone-100" />
-      <div className="mt-6 space-y-3">
-        <div className="h-24 rounded-2xl bg-stone-100" />
-        <div className="h-24 rounded-2xl bg-stone-100" />
-        <div className="h-24 rounded-2xl bg-stone-100" />
-      </div>
-    </div>
   );
 }

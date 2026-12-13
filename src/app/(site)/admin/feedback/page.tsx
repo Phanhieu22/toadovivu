@@ -31,6 +31,7 @@ import {
   FeedbackActionButtons,
   MarkAllFeedbackReadButton,
 } from "@/components/admin/feedback-action-buttons";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 export const metadata = { title: "Ý kiến đóng góp · Admin Vivu" };
 
@@ -57,7 +58,14 @@ export default function AdminFeedbackPage({
   searchParams: Promise<{ status?: string; topic?: string; q?: string }>;
 }) {
   return (
-    <Suspense fallback={<AdminFeedbackSkeleton />}>
+    <Suspense
+      fallback={
+        <ScooterLoader
+          label="Đang mở hộp thư góp ý…"
+          sublabel="Đang tải phản hồi từ người xem Vivu"
+        />
+      }
+    >
       <AdminFeedbackContent searchParams={searchParams} />
     </Suspense>
   );
@@ -74,7 +82,7 @@ async function AdminFeedbackContent({
 
   if (profile.role !== "admin") {
     return (
-      <main className="mx-auto max-w-xl px-5 py-20">
+      <main className="vivu-chill-reveal mx-auto max-w-xl px-5 py-20">
         <div className="rounded-3xl border border-stone-200 bg-stone-50 p-8 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
           <h1 className="mt-4 font-display text-2xl font-bold text-stone-900">
@@ -131,7 +139,7 @@ async function AdminFeedbackContent({
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-24 pt-10">
+    <main className="vivu-chill-reveal mx-auto max-w-6xl px-5 pb-24 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-600">
@@ -381,18 +389,5 @@ async function AdminFeedbackContent({
         </div>
       )}
     </main>
-  );
-}
-
-function AdminFeedbackSkeleton() {
-  return (
-    <div className="mx-auto max-w-6xl animate-pulse px-5 py-12">
-      <div className="h-10 w-80 rounded bg-stone-100" />
-      <div className="mt-8 space-y-4">
-        <div className="h-36 rounded-2xl bg-stone-100" />
-        <div className="h-36 rounded-2xl bg-stone-100" />
-        <div className="h-36 rounded-2xl bg-stone-100" />
-      </div>
-    </div>
   );
 }

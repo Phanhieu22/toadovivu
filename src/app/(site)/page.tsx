@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { Camera, PenLine } from "lucide-react";
 import { listPublishedPosts } from "@/lib/db";
 import type { Category } from "@/lib/types";
+import { chillDelay } from "@/lib/utils";
 import { PostCard } from "@/components/post/post-card";
 import { FilterBar } from "@/components/home/filter-bar";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 interface SearchParams {
   c?: string;
@@ -40,7 +42,16 @@ export default function HomePage({ searchParams }: { searchParams: Promise<Searc
         </div>
       </section>
 
-      <Suspense fallback={<FeedSkeleton />}>
+      <Suspense
+        fallback={
+          <ScooterLoader
+            instant
+            label="Đang vi vu khắp 34 tỉnh thành…"
+            sublabel="Đang gom những quán ngon & điểm đến đẹp nhất"
+            className="min-h-[42vh]"
+          />
+        }
+      >
         <FeedSection searchParams={searchParams} />
       </Suspense>
     </main>
@@ -54,13 +65,18 @@ async function FeedSection({ searchParams }: { searchParams: Promise<SearchParam
   const province = sp.p?.trim() || undefined;
   const query = sp.q?.trim() || undefined;
 
-  const posts = await listPublishedPosts({ category, province, query, limit: 30 });
+  const [posts] = await Promise.all([
+    listPublishedPosts({ category, province, query, limit: 30 }),
+    chillDelay(550),
+  ]);
   const [featured, second, third, ...rest] = posts;
+  const feedKey = `${category ?? "all"}:${province ?? ""}:${query ?? ""}`;
 
   return (
     <section className="mt-8">
       <FilterBar category={category} province={province} query={query} />
 
+      <div key={feedKey} className="vivu-chill-reveal">
       {posts.length === 0 ? (
         <div className="mt-14 rounded-3xl border border-dashed border-stone-200 px-6 py-20 text-center">
           <p className="font-display text-2xl font-bold text-stone-800">Chưa có bài viết phù hợp</p>
@@ -116,21 +132,7 @@ async function FeedSection({ searchParams }: { searchParams: Promise<SearchParam
           )}
         </>
       )}
-    </section>
-  );
-}
-
-function FeedSkeleton() {
-  return (
-    <div className="mt-8 animate-pulse">
-      <div className="h-14 rounded-2xl bg-stone-100" />
-      <div className="mt-8 grid gap-5 lg:grid-cols-12">
-        <div className="aspect-[4/5] rounded-2xl bg-stone-100 lg:col-span-7 lg:aspect-auto lg:h-[560px]" />
-        <div className="grid gap-5 lg:col-span-5">
-          <div className="aspect-[4/5] rounded-2xl bg-stone-100" />
-          <div className="aspect-[4/5] rounded-2xl bg-stone-100" />
-        </div>
       </div>
-    </div>
+    </section>
   );
 }

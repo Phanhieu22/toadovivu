@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PenLine } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { countFeedbacksByStatus, countPostsByStatus } from "@/lib/db";
+import { NavigationScooterBar } from "./navigation-scooter-bar";
 import { UserMenu } from "./user-menu";
 
 export function SiteHeader() {
@@ -46,6 +47,9 @@ export function SiteHeader() {
           Đóng góp ý kiến
         </Link>
       </nav>
+      <Suspense fallback={null}>
+        <NavigationScooterBar />
+      </Suspense>
     </header>
   );
 }

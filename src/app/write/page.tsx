@@ -19,10 +19,12 @@ async function NewPost() {
   if (!profile) redirect("/login?next=/write");
 
   return (
-    <PostEditor
-      isAdmin={profile.role === "admin"}
-      initial={null}
-      author={{ full_name: profile.full_name, avatar_url: profile.avatar_url }}
-    />
+    <div className="vivu-chill-reveal">
+      <PostEditor
+        isAdmin={profile.role === "admin"}
+        initial={null}
+        author={{ full_name: profile.full_name, avatar_url: profile.avatar_url }}
+      />
+    </div>
   );
 }

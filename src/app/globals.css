@@ -147,3 +147,190 @@ body {
 .vivu-editor .ProseMirror-gapcursor:after {
   border-top-color: #ea580c;
 }
+
+/* ---------- Animation Loading "Xe máy cute" & Chill Reveal ---------- */
+@keyframes vivu-scooter-ride {
+  0% {
+    transform: translateX(-4%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(92%);
+    opacity: 0;
+  }
+}
+
+@keyframes vivu-scooter-header-run {
+  0% {
+    transform: translateX(-4%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(98%);
+    opacity: 0;
+  }
+}
+
+@keyframes vivu-scooter-bounce {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-2.5px) rotate(-1deg);
+  }
+}
+
+@keyframes vivu-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vivu-smoke-puff {
+  0% {
+    transform: translate(0, 0) scale(0.45);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-18px, -7px) scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes vivu-scarf-flutter {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes vivu-road-flow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -32px 0;
+  }
+}
+
+@keyframes vivu-chill-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vivu-delayed-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.vivu-scooter-track-rider {
+  width: 100%;
+  will-change: transform, opacity;
+  animation: vivu-scooter-ride 1.65s cubic-bezier(0.33, 0.04, 0.24, 1) infinite;
+}
+
+.vivu-scooter-header-rider {
+  width: 100%;
+  will-change: transform, opacity;
+  animation: vivu-scooter-header-run 1.45s cubic-bezier(0.3, 0.05, 0.22, 1) forwards;
+}
+
+.vivu-scooter-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: vivu-scooter-bounce 0.42s ease-in-out infinite alternate;
+}
+
+.vivu-scooter-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vivu-wheel-spin 0.7s linear infinite;
+}
+
+.vivu-scooter-scarf {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: vivu-scarf-flutter 0.36s ease-in-out infinite alternate;
+}
+
+.vivu-smoke-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vivu-smoke-puff 1.05s ease-out infinite;
+}
+
+.vivu-smoke-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vivu-smoke-puff 1.05s ease-out 0.35s infinite;
+}
+
+.vivu-smoke-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vivu-smoke-puff 1.05s ease-out 0.7s infinite;
+}
+
+.vivu-road-dashes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #d6d3d1 0px,
+    #d6d3d1 12px,
+    transparent 12px,
+    transparent 24px
+  );
+  animation: vivu-road-flow 0.95s linear infinite;
+}
+
+.vivu-chill-reveal {
+  animation: vivu-chill-reveal 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.vivu-loader-delayed {
+  opacity: 0;
+  animation: vivu-delayed-appear 180ms ease-out 110ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vivu-scooter-track-rider,
+  .vivu-scooter-header-rider,
+  .vivu-scooter-body,
+  .vivu-scooter-wheel,
+  .vivu-scooter-scarf,
+  .vivu-smoke-1,
+  .vivu-smoke-2,
+  .vivu-smoke-3,
+  .vivu-road-dashes,
+  .vivu-chill-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

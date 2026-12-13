@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Lock, MessageSquareHeart, Sparkles } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback/feedback-form";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 export const metadata = {
   title: "Đóng góp ý kiến · Vivu",
@@ -38,7 +39,15 @@ export default function FeedbackPage() {
         </div>
       </section>
 
-      <Suspense fallback={<FeedbackFormSkeleton />}>
+      <Suspense
+        fallback={
+          <ScooterLoader
+            label="Đang mở sổ tay góp ý…"
+            sublabel="Mọi chia sẻ của bạn đều giúp Vivu tốt hơn mỗi ngày"
+            className="min-h-[36vh] py-12"
+          />
+        }
+      >
         <FeedbackFormContainer />
       </Suspense>
     </main>
@@ -48,29 +57,12 @@ export default function FeedbackPage() {
 async function FeedbackFormContainer() {
   const { profile } = await getCurrentUser();
   return (
-    <FeedbackForm
-      defaultName={profile?.full_name ?? ""}
-      defaultEmail={profile?.email ?? ""}
-      isLoggedIn={Boolean(profile)}
-    />
-  );
-}
-
-function FeedbackFormSkeleton() {
-  return (
-    <div className="animate-pulse rounded-3xl border border-stone-200 bg-white p-6 sm:p-8">
-      <div className="h-5 w-48 rounded bg-stone-100" />
-      <div className="mt-3 flex gap-2">
-        <div className="h-9 w-28 rounded-full bg-stone-100" />
-        <div className="h-9 w-36 rounded-full bg-stone-100" />
-        <div className="h-9 w-32 rounded-full bg-stone-100" />
-      </div>
-      <div className="mt-6 h-40 rounded-2xl bg-stone-100" />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="h-11 rounded-xl bg-stone-100" />
-        <div className="h-11 rounded-xl bg-stone-100" />
-      </div>
-      <div className="mt-7 h-11 w-44 rounded-full bg-stone-100" />
+    <div className="vivu-chill-reveal">
+      <FeedbackForm
+        defaultName={profile?.full_name ?? ""}
+        defaultEmail={profile?.email ?? ""}
+        isLoggedIn={Boolean(profile)}
+      />
     </div>
   );
 }

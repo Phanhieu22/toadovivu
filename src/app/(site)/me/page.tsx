@@ -7,6 +7,7 @@ import { listPostsByAuthor } from "@/lib/db";
 import { CATEGORY_LABEL, STATUS_LABEL, type PostStatus } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { DeletePostButton } from "@/components/post/delete-post-button";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 export const metadata = { title: "Bài viết của tôi · Vivu" };
 
@@ -20,7 +21,14 @@ const TABS: { value: PostStatus | "all"; label: string }[] = [
 
 export default function MyPostsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   return (
-    <Suspense fallback={<MyPostsSkeleton />}>
+    <Suspense
+      fallback={
+        <ScooterLoader
+          label="Đang mở sổ tay hành trình của bạn…"
+          sublabel="Đang tải danh sách bài viết & trạng thái duyệt"
+        />
+      }
+    >
       <MyPostsContent searchParams={searchParams} />
     </Suspense>
   );
@@ -43,7 +51,7 @@ async function MyPostsContent({ searchParams }: { searchParams: Promise<{ status
     tab === "all" ? allPosts.length : allPosts.filter((p) => p.status === tab).length;
 
   return (
-    <main className="mx-auto max-w-5xl px-5 pb-24 pt-10">
+    <main className="vivu-chill-reveal mx-auto max-w-5xl px-5 pb-24 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-8">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-orange-600">Trang tác giả</p>
@@ -190,17 +198,5 @@ async function MyPostsContent({ searchParams }: { searchParams: Promise<{ status
         </div>
       )}
     </main>
-  );
-}
-
-function MyPostsSkeleton() {
-  return (
-    <div className="mx-auto max-w-5xl animate-pulse px-5 py-12">
-      <div className="h-10 w-64 rounded bg-stone-100" />
-      <div className="mt-8 space-y-4">
-        <div className="h-36 rounded-2xl bg-stone-100" />
-        <div className="h-36 rounded-2xl bg-stone-100" />
-      </div>
-    </div>
   );
 }

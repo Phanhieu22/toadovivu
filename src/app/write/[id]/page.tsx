@@ -25,11 +25,13 @@ async function EditPost({ params }: { params: Promise<{ id: string }> }) {
   if (!post || (post.author_id !== profile.id && !isAdmin)) notFound();
 
   return (
-    <PostEditor
-      key={post.id}
-      isAdmin={isAdmin}
-      initial={post}
-      author={post.author ?? { full_name: profile.full_name, avatar_url: profile.avatar_url }}
-    />
+    <div className="vivu-chill-reveal">
+      <PostEditor
+        key={post.id}
+        isAdmin={isAdmin}
+        initial={post}
+        author={post.author ?? { full_name: profile.full_name, avatar_url: profile.avatar_url }}
+      />
+    </div>
   );
 }

@@ -81,3 +81,8 @@ export function formatDateTime(iso: string | null) {
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
+
+/** Chủ động giữ nhịp nghỉ ngắn tạo cảm giác thư thái ("chill") khi mở bài viết */
+export function chillDelay(ms = 600): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}

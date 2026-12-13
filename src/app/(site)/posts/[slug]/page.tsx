@@ -7,10 +7,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { getPostBySlug as getPostBySlugUncached, listPublishedPosts } from "@/lib/db";
 import type { Post } from "@/lib/types";
 import { CATEGORY_LABEL, STATUS_LABEL } from "@/lib/types";
-import { cn, docToText } from "@/lib/utils";
+import { chillDelay, cn, docToText } from "@/lib/utils";
 import { PostArticle } from "@/components/post/post-article";
 import { PostCard } from "@/components/post/post-card";
 import { ModerationButtons } from "@/components/admin/moderation-buttons";
+import { ScooterLoader } from "@/components/ui/scooter-loader";
 
 /** Dùng chung kết quả truy vấn giữa generateMetadata và trang trong cùng một request */
 const getPostBySlug = cache(getPostBySlugUncached);
@@ -78,7 +79,15 @@ async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
 
 export default function PostDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<ArticleSkeleton />}>
+    <Suspense
+      fallback={
+        <ScooterLoader
+          instant
+          label="Đang bon bon tới điểm hẹn…"
+          sublabel="Thả lỏng chút xíu, câu chuyện và bộ ảnh đẹp sắp mở ra rồi"
+        />
+      }
+    >
       <PostDetailContent params={params} />
     </Suspense>
   );
@@ -86,9 +95,11 @@ export default function PostDetailPage({ params }: { params: Promise<{ slug: str
 
 async function PostDetailContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { profile } = await getCurrentUser();
-
-  const post = await getPostBySlug(slug);
+  const [{ profile }, post] = await Promise.all([
+    getCurrentUser(),
+    getPostBySlug(slug),
+    chillDelay(1500),
+  ]);
   if (!post) notFound();
 
   const isAdmin = profile?.role === "admin";
@@ -103,7 +114,7 @@ async function PostDetailContent({ params }: { params: Promise<{ slug: string }>
   const related = await getRelatedPosts(post);
 
   return (
-    <div>
+    <div className="vivu-chill-reveal">
       {/* Thanh trạng thái & thao tác cho tác giả / admin */}
       {(post.status !== "published" || canEdit) && (
         <div className="border-b border-stone-200 bg-stone-50">
@@ -172,31 +183,6 @@ async function PostDetailContent({ params }: { params: Promise<{ slug: string }>
           </div>
         </section>
       )}
-    </div>
-  );
-}
-
-function ArticleSkeleton() {
-  // Khớp với bố cục thật (link quay lại, header, ảnh bìa, cột chữ) để tránh nhảy layout
-  return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Đang tải bài viết">
-      <div className="mx-auto max-w-5xl px-5 pt-6">
-        <div className="h-5 w-36 rounded bg-stone-100" />
-      </div>
-      <div className="mx-auto max-w-3xl px-5 pt-10 sm:pt-16">
-        <div className="mx-auto h-4 w-32 rounded bg-stone-100" />
-        <div className="mx-auto mt-4 h-10 w-4/5 rounded bg-stone-100 sm:h-12" />
-        <div className="mx-auto mt-3 h-10 w-3/5 rounded bg-stone-100 sm:h-12" />
-        <div className="mx-auto mt-6 h-8 w-64 rounded-full bg-stone-100" />
-      </div>
-      <div className="mx-auto mt-10 max-w-5xl sm:px-5">
-        <div className="aspect-[16/9] w-full bg-stone-100 sm:rounded-2xl" />
-      </div>
-      <div className="mx-auto mt-10 max-w-[680px] space-y-3 px-5 pb-24">
-        <div className="h-4 w-full rounded bg-stone-100" />
-        <div className="h-4 w-full rounded bg-stone-100" />
-        <div className="h-4 w-2/3 rounded bg-stone-100" />
-      </div>
     </div>
   );
 }

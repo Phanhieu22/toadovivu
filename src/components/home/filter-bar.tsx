@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Compass, MapPin, Mountain, Search, UtensilsCrossed, X } from "lucide-react";
 import { PROVINCES } from "@/lib/provinces";
 import { cn } from "@/lib/utils";
+import { triggerNavigationScooter } from "@/components/layout/navigation-scooter-bar";
 
 export function FilterBar({
   category,
@@ -27,6 +28,7 @@ export function FilterBar({
       else next.delete(k);
     }
     const qs = next.toString();
+    triggerNavigationScooter();
     startTransition(() => {
       router.push(qs ? `/?${qs}` : "/");
     });
@@ -43,8 +45,8 @@ export function FilterBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-3 sm:flex-row sm:items-center",
-        isPending && "opacity-70",
+        "flex flex-col gap-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-3 transition-opacity duration-300 sm:flex-row sm:items-center",
+        isPending && "opacity-75",
       )}
     >
       {/* Category pills */}
