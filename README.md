@@ -9,9 +9,11 @@ Nền tảng tạp chí cộng đồng chuyên về **địa điểm ăn uống 
   - Xác thực **Google OAuth 2.0** trực tiếp qua Next.js Route Handlers (`/api/auth/google` & `/auth/callback`).
   - Phiên đăng nhập ký bằng JWT (`jose`) lưu trong `httpOnly` cookie ([src/lib/session.ts](./src/lib/session.ts)).
   - Khi chạy local (`npm run dev`), trang `/login` có sẵn nút **Đăng nhập nhanh (Vào vai Client / Vào vai Admin)** để kiểm thử luồng viết bài → tải ảnh → gửi duyệt → Admin duyệt bài.
-- **Lưu trữ & Tối ưu ảnh qua MinIO (Docker)**:
-  - Trình duyệt tự động nén và chuyển ảnh sang **WebP** (tối đa `2400px`) trước khi tải lên `POST /api/upload`.
-  - Ảnh được lưu trên **MinIO** (S3-compatible) chạy song song qua Docker ([docker-compose.yml](./docker-compose.yml), client tại [src/lib/storage.ts](./src/lib/storage.ts)) và phục vụ qua `GET /api/uploads/[...path]` (hỗ trợ streaming, `ETag` / `304 Not Modified`, kèm fallback đọc thư mục `UPLOADS_DIR` cho ảnh cũ).
+- **Lưu trữ, CDN & Bảo mật theo kiến trúc Hexagonal (Ports & Adapters)**:
+  - Tầng **Core** (`src/core/domain`, `src/core/ports`, `src/core/use-cases`) tách biệt hoàn toàn nghiệp vụ với SDK hạ tầng, được kết nối qua **Composition Root** (`src/container/server.ts` & `src/container/media.ts`).
+  - **Object Storage (`ObjectStoragePort`)**: Hỗ trợ chuyển đổi tức thì qua `.env` giữa **Cloudflare R2** (`CloudflareR2StorageAdapter` – hỗ trợ **Presigned Direct Upload** từ trình duyệt thẳng lên R2 & phân phối qua R2 Custom Domain CDN), **MinIO** (`MinioStorageAdapter` cho local Docker) và **AWS S3 / S3-compatible** (`S3CompatibleStorageAdapter`).
+  - **Tối ưu ảnh Edge (`ImageOptimizerPort`)**: Hỗ trợ **Cloudflare Image Transformations** (`/cdn-cgi/image/...`) tự động co giãn kích thước ảnh theo ngữ cảnh (`card`, `gallery`, `hero`, `cover`, `original`) hoặc `Passthrough` khi chạy local.
+  - **Chống Bot & Edge Context (`BotProtectionPort`, `EdgeContextPort`)**: Hỗ trợ **Cloudflare Turnstile** bảo vệ form `/feedback`, trích xuất IP chuẩn qua `CF-Connecting-IP` (Cloudflare Proxy / Cloudflare Tunnel) và tự động bỏ qua (`Noop`) khi dev local chưa điền key.
 
 ---
 
@@ -37,7 +39,30 @@ npm run dev
 - **MinIO S3 API**: `http://localhost:9100` (dùng cổng `9100`/`9101` để chạy song song không xung đột với dịch vụ khác ở cổng `9000`)
 - **MinIO Web Console**: `http://localhost:9101` (đăng nhập bằng `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` trong `.env`)
 - **Chuyển ảnh cũ từ `./data/uploads` lên MinIO**: `npm run storage:migrate`
+- **Đồng bộ toàn bộ ảnh từ MinIO + `./data/uploads` lên Cloudflare R2**: `npm run storage:migrate:r2` (hoặc `npm run storage:migrate:r2:rewrite-db` để cập nhật luôn URL trong PostgreSQL sang `R2_PUBLIC_URL`)
 - **Dừng MinIO**: `npm run storage:down`
+
+### 3. Chuyển sang Hệ sinh thái Cloudflare (Phương án Hybrid: R2 + CDN + Turnstile + Tunnel)
+
+1. **Cloudflare R2 + Custom Domain CDN**:
+   - Tạo bucket `vivu-uploads` trong **Cloudflare Dashboard → R2 Object Storage**, gắn Custom Domain (ví dụ `cdn.vivu.vn`).
+   - Cấu hình **CORS Policy** cho bucket R2 để trình duyệt tải ảnh trực tiếp qua Presigned URL:
+     ```json
+     [
+       {
+         "AllowedOrigins": ["http://localhost:3000", "https://vivu.vn"],
+         "AllowedMethods": ["PUT", "GET", "HEAD"],
+         "AllowedHeaders": ["Content-Type", "Cache-Control"],
+         "ExposeHeaders": ["ETag"],
+         "MaxAgeSeconds": 3600
+       }
+     ]
+     ```
+   - Tạo **R2 API Token** (quyền *Object Read & Write* cho bucket `vivu-uploads`) và điền `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL`, `NEXT_PUBLIC_R2_PUBLIC_URL` vào `.env`.
+2. **Cloudflare Turnstile (Chống spam góp ý)**:
+   - Tạo widget trong **Cloudflare Dashboard → Turnstile**, điền `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` vào `.env`.
+3. **Cloudflare Tunnel (`cloudflared`)**:
+   - Trên VPS chạy Next.js, kết nối qua `cloudflared tunnel` trỏ vào `http://localhost:3000` để ẩn hoàn toàn IP máy chủ gốc mà không cần mở cổng 80/443.
 
 > **Nạp / làm mới dữ liệu bài viết mẫu:**
 > - `npm run seed` — nạp bổ sung các bài viết mẫu còn thiếu vào PostgreSQL (giữ nguyên các bài bạn đã tạo).

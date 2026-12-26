@@ -1,4 +1,5 @@
 import { Clock, MapPin, Navigation } from "lucide-react";
+import { optimizeImageUrl } from "@/container/media";
 import type { Category, DocNode } from "@/lib/types";
 import { CATEGORY_LABEL } from "@/lib/types";
 import { formatDate, readingMinutes } from "@/lib/utils";
@@ -68,7 +69,7 @@ export function PostArticle({ post }: { post: ArticleData }) {
         <div className="mx-auto mt-10 max-w-5xl px-0 sm:px-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={post.cover_url}
+            src={optimizeImageUrl(post.cover_url, "cover")}
             alt={post.title}
             fetchPriority="high"
             loading="eager"

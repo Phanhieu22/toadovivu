@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { getVerifyBotChallengeUseCase } from "@/container/server";
 import { getCurrentUser } from "@/lib/auth";
 import { createFeedback } from "@/lib/db";
 import type { FeedbackTopic } from "@/lib/types";
@@ -18,6 +20,20 @@ export async function submitFeedback(
   formData: FormData,
 ): Promise<FeedbackFormState> {
   try {
+    const reqHeaders = await headers();
+    const turnstileToken = String(formData.get("cf-turnstile-response") ?? "");
+    const botCheck = await getVerifyBotChallengeUseCase().verifySubmission({
+      token: turnstileToken,
+      headers: reqHeaders,
+      expectedAction: "feedback",
+    });
+    if (!botCheck.success) {
+      return {
+        status: "error",
+        error: botCheck.errorMessage || "Xác thực bảo mật thất bại. Vui lòng thử lại.",
+      };
+    }
+
     const { profile } = await getCurrentUser();
 
     const rawTopic = String(formData.get("topic") ?? "general").trim() as FeedbackTopic;

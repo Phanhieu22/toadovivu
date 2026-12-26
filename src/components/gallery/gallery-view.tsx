@@ -12,6 +12,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { GalleryImage, GalleryLayout } from "@/lib/types";
+import { optimizeImageUrl } from "@/container/media";
+import type { MediaVariantPreset } from "@/core/domain/media";
 import { cn } from "@/lib/utils";
 
 export interface GalleryEditHandlers {
@@ -81,12 +83,16 @@ export function GalleryView({ layout, images, caption, edit }: Props) {
     if (!edit) setLightbox(i);
   };
 
+  const tilePreset: MediaVariantPreset =
+    layout === "single" || layout === "carousel" ? "hero" : "gallery";
+
   const tile = (img: Props["images"][number], i: number, className = "") => (
     <Tile
       key={img.id}
       img={img}
       index={i}
       total={images.length}
+      preset={tilePreset}
       className={className}
       onOpen={() => open(i)}
       edit={edit}
@@ -144,6 +150,7 @@ export function GalleryView({ layout, images, caption, edit }: Props) {
                 img={img}
                 index={i}
                 total={n}
+                preset="hero"
                 className="vivu-gallery-frame mx-auto rounded-xl"
                 onOpen={() => open(i)}
                 edit={edit}
@@ -172,6 +179,7 @@ function Tile({
   img,
   index,
   total,
+  preset = "gallery",
   className,
   style,
   onOpen,
@@ -180,6 +188,7 @@ function Tile({
   img: Props["images"][number];
   index: number;
   total: number;
+  preset?: MediaVariantPreset;
   className?: string;
   style?: React.CSSProperties;
   onOpen: () => void;
@@ -197,7 +206,7 @@ function Tile({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={img.src}
+        src={optimizeImageUrl(img.src, preset)}
         alt={img.alt ?? ""}
         loading="lazy"
         decoding="async"
@@ -349,6 +358,7 @@ function Carousel({
               img={img}
               index={i}
               total={images.length}
+              preset="hero"
               className="h-full w-full"
               onOpen={() => onOpen(i)}
               edit={edit}

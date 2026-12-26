@@ -11,9 +11,13 @@
     "seed:reset": "node --env-file=.env scripts/seed-samples.mjs --reset",
     "storage:up": "docker compose up -d",
     "storage:down": "docker compose down",
-    "storage:migrate": "node --env-file=.env scripts/migrate-uploads-to-minio.mjs"
+    "storage:migrate": "node --env-file=.env scripts/migrate-uploads-to-minio.mjs",
+    "storage:migrate:r2": "node --env-file=.env scripts/migrate-to-r2.mjs",
+    "storage:migrate:r2:rewrite-db": "node --env-file=.env scripts/migrate-to-r2.mjs --rewrite-db"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-placeholder": "^3.35.2",
     "@tiptap/pm": "^3.35.2",

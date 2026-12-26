@@ -14,6 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import { submitFeedback, type FeedbackFormState } from "@/app/(site)/feedback/actions";
+import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { FEEDBACK_TOPIC_LABEL, type FeedbackTopic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -39,16 +40,30 @@ const RATING_TEXT: Record<number, string> = {
 
 const initialState: FeedbackFormState = { status: "idle" };
 
+export type FeedbackFormStateWithAttempt = FeedbackFormState;
+
 export function FeedbackForm({
   defaultName = "",
   defaultEmail = "",
   isLoggedIn = false,
+  turnstileSiteKey = null,
 }: {
   defaultName?: string;
   defaultEmail?: string;
   isLoggedIn?: boolean;
+  turnstileSiteKey?: string | null;
 }) {
-  const [state, formAction, pending] = useActionState(submitFeedback, initialState);
+  const [attemptCount, setAttemptCount] = useState(0);
+  const [state, rawFormAction, pending] = useActionState(
+    async (prev: FeedbackFormState, fd: FormData) => {
+      const next = await submitFeedback(prev, fd);
+      if (next.status === "error") {
+        setAttemptCount((c) => c + 1);
+      }
+      return next;
+    },
+    initialState,
+  );
   const [topic, setTopic] = useState<FeedbackTopic>("general");
   const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number>(0);
@@ -98,7 +113,7 @@ export function FeedbackForm({
 
   return (
     <form
-      action={formAction}
+      action={rawFormAction}
       className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8"
     >
       {/* Chủ đề góp ý */}
@@ -240,6 +255,16 @@ export function FeedbackForm({
         <p className="mt-3 text-xs text-stone-500">
           Bạn đang đăng nhập — thông tin tài khoản đã được điền sẵn (bạn có thể chỉnh sửa hoặc xoá nếu muốn).
         </p>
+      )}
+
+      {turnstileSiteKey && (
+        <div className="mt-6">
+          <TurnstileWidget
+            siteKey={turnstileSiteKey}
+            action="feedback"
+            resetSignal={attemptCount}
+          />
+        </div>
       )}
 
       {state.status === "error" && (

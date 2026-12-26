@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { optimizeImageUrl } from "@/container/media";
 import type { Post } from "@/lib/types";
 import { CATEGORY_LABEL } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ export function PostCard({ post, size = "md" }: { post: CardPost; size?: "md" | 
       {post.cover_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={post.cover_url}
+          src={optimizeImageUrl(post.cover_url, size === "lg" ? "hero" : "card")}
           alt={post.title}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"

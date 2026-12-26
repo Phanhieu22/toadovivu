@@ -6,6 +6,17 @@ export interface UploadResult {
   height: number;
 }
 
+interface PresignResponse {
+  mode?: "presigned" | "proxy";
+  ticket?: {
+    uploadUrl: string;
+    method: "PUT";
+    headers: Record<string, string>;
+    publicUrl: string;
+  };
+  error?: string;
+}
+
 const MAX_SIDE = 2400;
 const QUALITY = 0.86;
 
@@ -49,23 +60,68 @@ function readDims(file: Blob): Promise<{ width: number; height: number }> {
   });
 }
 
+async function uploadViaProxyEndpoint(blob: Blob, ext: string, contentType: string): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", new File([blob], `photo.${ext}`, { type: contentType }));
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = (await res.json()) as { url?: string; error?: string };
+  if (!res.ok || !data.url) {
+    throw new Error(data.error || "Không thể tải ảnh lên server.");
+  }
+  return data.url;
+}
+
 export function createUploader() {
+  // Ghi nhớ trong phiên soạn thảo nếu backend đang ở chế độ proxy (ví dụ MinIO local) để tránh gọi thừa /presign
+  let preferProxyMode = false;
+
   return async function upload(file: File): Promise<UploadResult> {
     const { blob, width, height, ext } = await compress(file);
-    const formData = new FormData();
-    formData.append("file", new File([blob], `photo.${ext}`, { type: blob.type || file.type }));
+    const contentType = blob.type || file.type;
 
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
+    if (!preferProxyMode) {
+      const presignRes = await fetch("/api/upload/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contentType, size: blob.size }),
+      });
 
-    const data = (await res.json()) as { url?: string; error?: string };
-    if (!res.ok || !data.url) {
-      throw new Error(data.error || "Không thể tải ảnh lên server.");
+      const presignData = (await presignRes.json()) as PresignResponse;
+      if (!presignRes.ok) {
+        throw new Error(presignData.error || "Không thể khởi tạo tải ảnh lên.");
+      }
+
+      if (presignData.mode === "proxy") {
+        preferProxyMode = true;
+      } else if (presignData.mode === "presigned" && presignData.ticket) {
+        try {
+          const putRes = await fetch(presignData.ticket.uploadUrl, {
+            method: presignData.ticket.method,
+            headers: presignData.ticket.headers,
+            body: blob,
+          });
+          if (putRes.ok) {
+            return { url: presignData.ticket.publicUrl, width, height };
+          }
+          console.warn(
+            `[upload] Direct presigned PUT returned ${putRes.status}; falling back to /api/upload proxy.`,
+          );
+        } catch (err) {
+          console.warn(
+            "[upload] Direct presigned PUT failed (check R2 Bucket CORS rules); falling back to /api/upload proxy.",
+            err,
+          );
+        }
+      }
     }
 
-    return { url: data.url, width, height };
+    const url = await uploadViaProxyEndpoint(blob, ext, contentType);
+    return { url, width, height };
   };
 }
 

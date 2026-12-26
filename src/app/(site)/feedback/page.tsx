@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Lock, MessageSquareHeart, Sparkles } from "lucide-react";
+import { getVerifyBotChallengeUseCase } from "@/container/server";
 import { getCurrentUser } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback/feedback-form";
 import { ScooterLoader } from "@/components/ui/scooter-loader";
@@ -55,13 +56,17 @@ export default function FeedbackPage() {
 }
 
 async function FeedbackFormContainer() {
-  const { profile } = await getCurrentUser();
+  const [{ profile }, botConfig] = await Promise.all([
+    getCurrentUser(),
+    Promise.resolve(getVerifyBotChallengeUseCase().getClientConfig()),
+  ]);
   return (
     <div className="vivu-chill-reveal">
       <FeedbackForm
         defaultName={profile?.full_name ?? ""}
         defaultEmail={profile?.email ?? ""}
         isLoggedIn={Boolean(profile)}
+        turnstileSiteKey={botConfig.enabled ? botConfig.siteKey : null}
       />
     </div>
   );
